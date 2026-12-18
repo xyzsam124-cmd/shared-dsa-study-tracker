@@ -223,7 +223,7 @@ export default function App() {
       <div className="field"><label htmlFor="study-date">Study date</label><input id="study-date" type="date" value={date} onChange={e=>setDate(e.target.value)} required/></div>
       <div className="slot-columns">
         <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
-        <div><div className="field-label">EVENING / NIGHT SLOTS</div><div className="slot-grid evening">{EVENING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small>2 study hours</small></button>)}</div></div>
+        <div><div className="field-label">EVENING / NIGHT SLOTS</div><div className="slot-grid evening">{EVENING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
       </div>
       {conflict && <div className="alert error compact"><AlertTriangle size={16}/>{conflict} Remove one of the overlapping slots to continue.</div>}
       <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{slots.length} <small>/ 7</small></strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{slots.length*2}<small> hrs</small></strong></div></div>
