@@ -174,7 +174,7 @@ export default function App() {
     <div className="brand-mark"><Activity/></div><h1>Connect your Supabase project</h1>
     <p className="muted">The app is ready. Add your Supabase Project URL and publishable/anon key as environment variables to connect the shared database.</p>
     <ol><li>Copy <code>.env.example</code> to <code>.env</code>.</li><li>Fill in <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>.</li><li>Restart the dev server, or add the same variables in Vercel before deploying.</li></ol>
-  </main></main>;
+  </div></main>;
 
   return <main className="page">
     <header className="topbar">
