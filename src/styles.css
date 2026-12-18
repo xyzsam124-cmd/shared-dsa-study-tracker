@@ -2,7 +2,8 @@
 :root{font-family:'DM Sans',sans-serif;color:#1c2430;background:#cfd7e0;color-scheme:light;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}
 html{min-height:100%;background:#cfd7e0}
-body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;background-image:linear-gradient(180deg,rgba(244,246,249,.28) 0%,rgba(238,232,228,.34) 55%,rgba(225,229,233,.45) 100%),url('./trevor-hayes-IA8FR0RyJDE-unsplash.jpg');background-size:cover;background-position:center 42%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
+body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;background-image:url('./trevor-hayes-IA8FR0RyJDE-unsplash.jpg');background-size:cover;background-position:center 42%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
+
 body:before{content:none}
 .page{max-width:1120px;margin:0 auto;padding:28px 30px 48px;position:relative}
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 0 26px;border-bottom:1px solid rgba(255,255,255,.45)}
