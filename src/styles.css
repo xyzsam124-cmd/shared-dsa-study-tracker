@@ -21,7 +21,8 @@ body:before{content:none}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:23px 0 13px}
 .section-head h3,.panel-title h3{font:800 19px Manrope;margin:4px 0 0;color:#182230}
 .stats-row{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.stat-card,.panel,.day-group,.settings,.setup-card{background:rgba(246,248,250,.66);border:1px solid rgba(255,255,255,.72);border-radius:16px;box-shadow:0 16px 44px rgba(24,34,48,.12),inset 0 1px rgba(255,255,255,.65);backdrop-filter:blur(22px) saturate(125%);-webkit-backdrop-filter:blur(22px) saturate(125%)}
+.stat-card,.panel,.day-group,.settings,.setup-card{background:rgba(246,248,250,.48);border:1px solid rgba(255,255,255,.55);border-radius:16px;box-shadow:0 12px 32px rgba(24,34,48,.12),inset 0 1px rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%)}
+
 .stat-card{padding:18px 19px;position:relative;overflow:hidden}
 .stat-card:before,.panel:before{content:none}
 .stat-head{display:flex;align-items:center;gap:9px}
