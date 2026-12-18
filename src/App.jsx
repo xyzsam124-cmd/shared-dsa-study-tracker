@@ -17,6 +17,15 @@ const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabase
 const PEOPLE = ['Samarth', 'Ankita'];
 const MORNING = ['M1', 'M2', 'M3'];
 const EVENING = ['E1', 'E2', 'E3', 'E4'];
+const SLOT_TIMES = {
+  M1: '9:00 AM – 11:00 AM',
+  M2: '10:00 AM – 12:00 PM',
+  M3: '11:00 AM – 1:00 PM',
+  E1: '5:00 PM – 7:00 PM',
+  E2: '7:00 PM – 9:00 PM',
+  E3: '9:00 PM – 11:00 PM',
+  E4: '3:00 PM – 5:00 PM'
+};
 const ROADMAP = [
   ['Week 1', 'Flowcharts, variables, conditionals, loops, patterns, functions'],
   ['Week 2', 'Arrays, 2D arrays'],
@@ -213,7 +222,7 @@ export default function App() {
       <div className="person-switch">{PEOPLE.map(p=><button type="button" key={p} className={person===p?'selected':''} onClick={()=>setPerson(p)}><span className={`avatar small ${p==='Samarth'?'green':'blue'}`}>{p[0]}</span>{p}</button>)}</div>
       <div className="field"><label htmlFor="study-date">Study date</label><input id="study-date" type="date" value={date} onChange={e=>setDate(e.target.value)} required/></div>
       <div className="slot-columns">
-        <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small>2 study hours</small></button>)}</div></div>
+        <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
         <div><div className="field-label">EVENING / NIGHT SLOTS</div><div className="slot-grid evening">{EVENING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small>2 study hours</small></button>)}</div></div>
       </div>
       {conflict && <div className="alert error compact"><AlertTriangle size={16}/>{conflict} Remove one of the overlapping slots to continue.</div>}
