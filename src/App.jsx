@@ -51,17 +51,7 @@ const parseDate = s => { const [y,m,d] = s.split('-').map(Number); return new Da
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 const startOfWeek = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
 const prettyDate = s => parseDate(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-const hoursFor = row => row.is_custom ? Number(row.duration_hours || 0) : (row.slots?.length || 0) * 2;
-const formatHours = value => Number.isInteger(value) ? String(value) : Number(value.toFixed(2)).toString();
-const getDurationHours = (start, end) => {
-  if (!start || !end) return 0;
-  const [sh, sm] = start.split(':').map(Number);
-  const [eh, em] = end.split(':').map(Number);
-  let minutes = (eh * 60 + em) - (sh * 60 + sm);
-  if (minutes === 0) return 0;
-  if (minutes < 0) minutes += 24 * 60;
-  return minutes / 60;
-};
+const hoursFor = row => (row.slots?.length || 0) * 2;
 
 function getStats(rows, person, today) {
   const mine = rows.filter(r => r.person === person);
@@ -115,9 +105,9 @@ function overlapMessage(slots) {
 function StatCard({name,stats,accent}) {
   return <section className="stat-card">
     <div className="stat-head"><span className={`avatar ${accent}`}>{name[0]}</span><strong>{name}</strong><span className="muted tiny">Personal stats</span></div>
-    <div className="week-hours"><strong>{formatHours(stats.week)}</strong><span>hrs this week</span></div>
+    <div className="week-hours"><strong>{stats.week}</strong><span>hrs this week</span></div>
     <div className="stat-grid">
-      <div><Clock3/><strong>{formatHours(stats.all)}h</strong><span>All time</span></div>
+      <div><Clock3/><strong>{stats.all}h</strong><span>All time</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
       <div><Flame/><strong>{stats.streak}</strong><span>Current streak</span></div>
     </div>
@@ -139,9 +129,6 @@ export default function App() {
   const [editing,setEditing] = useState(null);
   const [showSettings,setShowSettings] = useState(false);
   const [saving,setSaving] = useState(false);
-  const [customSession,setCustomSession] = useState(false);
-  const [startTime,setStartTime] = useState('');
-  const [endTime,setEndTime] = useState('');
 
   async function loadRows() {
     if (!supabase) { setLoading(false); return; }
@@ -160,29 +147,24 @@ export default function App() {
   },[]);
   const chosenTopic = customTopic.trim() || topic.trim();
   const conflict = overlapMessage(slots);
-  const customDuration = getDurationHours(startTime,endTime);
-  const customTimeValid = customSession && !!startTime && !!endTime && customDuration >= 1;
   const stats = useMemo(()=>Object.fromEntries(PEOPLE.map(p=>[p,getStats(rows,p,today)])),[rows,today]);
   const weekChart = useMemo(()=>makeWeekChartData(rows,today),[rows,today]);
   const fortnightChart = useMemo(()=>makeChartData(rows,14,today),[rows,today]);
   const topics = ROADMAP.map(([week,name])=>({label:`${week} · ${name}`,value:name}));
 
   function toggleSlot(slot) { setSlots(old=>old.includes(slot)?old.filter(s=>s!==slot):[...old,slot]); }
-  function resetForm() { setSlots([]); setTopic(''); setCustomTopic(''); setNotes(''); setEditing(null); setCustomSession(false); setStartTime(''); setEndTime(''); }
+  function resetForm() { setSlots([]); setTopic(''); setCustomTopic(''); setNotes(''); setEditing(null); }
   function startEdit(row) {
     setEditing(row.id); setPerson(row.person); setDate(row.study_date);
     setSlots(row.slots || []); setTopic(row.topic); setCustomTopic(''); setNotes(row.notes || '');
-    setCustomSession(!!row.is_custom); setStartTime(row.start_time || ''); setEndTime(row.end_time || '');
     window.scrollTo({top:0,behavior:'smooth'});
   }
   async function saveEntry(e) {
     e.preventDefault();
     if (!supabase) return;
-    if ((!customSession && !slots.length) || (customSession && !customTimeValid) || !chosenTopic || (!customSession && conflict)) return;
+    if (!slots.length || !chosenTopic || conflict) return;
     setSaving(true); setNotice(''); setError('');
-    const payload = customSession
-      ? {person,study_date:date,slots:[],topic:chosenTopic,notes,is_custom:true,start_time:startTime,end_time:endTime,duration_hours:Number(customDuration.toFixed(2))}
-      : {person,study_date:date,slots:[...slots].sort(),topic:chosenTopic,notes,is_custom:false,start_time:null,end_time:null,duration_hours:null};
+    const payload = {person,study_date:date,slots:[...slots].sort(),topic:chosenTopic,notes};
     const result = editing
       ? await supabase.from('study_logs').update({...payload,updated_at:new Date().toISOString()}).eq('id',editing)
       : await supabase.from('study_logs').insert(payload);
@@ -243,20 +225,12 @@ export default function App() {
         <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
         <div><div className="field-label">EVENING / NIGHT SLOTS</div><div className="slot-grid evening">{EVENING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
       </div>
-      <div className="custom-session panel">
-        <label className="custom-toggle"><input type="checkbox" checked={customSession} onChange={e=>setCustomSession(e.target.checked)}/> Log a custom time session instead</label>
-        {customSession && <div className="custom-time-fields">
-          <div className="field"><label htmlFor="custom-start">Start time</label><input id="custom-start" type="time" value={startTime} onChange={e=>setStartTime(e.target.value)} required/></div>
-          <div className="field"><label htmlFor="custom-end">End time</label><input id="custom-end" type="time" value={endTime} onChange={e=>setEndTime(e.target.value)} required/></div>
-          <div className="custom-duration"><span className="muted">Calculated duration</span><strong>{customTimeValid ? `${formatHours(customDuration)} hours` : 'Minimum 1 hour'}</strong></div>
-        </div>}
-      </div>
-      {conflict && !customSession && <div className="alert error compact"><AlertTriangle size={16}/>{conflict} Remove one of the overlapping slots to continue.</div>}
-      <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{customSession ? 'Custom' : <>{slots.length} <small>/ 7</small></>}</strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{customSession && customTimeValid ? formatHours(customDuration) : customSession ? '—' : slots.length*2}<small> hrs</small></strong></div></div>
+      {conflict && <div className="alert error compact"><AlertTriangle size={16}/>{conflict} Remove one of the overlapping slots to continue.</div>}
+      <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{slots.length} <small>/ 7</small></strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{slots.length*2}<small> hrs</small></strong></div></div>
       <div className="field"><label htmlFor="topic">Topic studied</label><select id="topic" value={topic} onChange={e=>{setTopic(e.target.value);setCustomTopic('');}}><option value="">Choose a SigmaX roadmap topic…</option>{topics.map(t=><option key={t.label} value={t.value}>{t.label}</option>)}</select></div>
       <div className="field"><label htmlFor="custom-topic">Or enter a custom topic</label><input id="custom-topic" value={customTopic} onChange={e=>setCustomTopic(e.target.value)} placeholder="e.g. Two pointers, recursion practice"/></div>
       <div className="field"><label htmlFor="notes">Additional details / comments <span className="muted">(optional)</span></label><textarea id="notes" rows="4" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="What did you cover? What was difficult? Add any notes for later…"/></div>
-      <div className="form-actions"><button className="primary-btn" type="submit" disabled={saving||(!customSession&&!slots.length)||(customSession&&!customTimeValid)||!chosenTopic||(!customSession&&!!conflict)}>{saving?'Saving…':<><Plus size={17}/> {editing?'Save changes':'Add study entry'}</>}</button>{editing&&<button className="ghost-btn" type="button" onClick={resetForm}>Cancel edit</button>}</div>
+      <div className="form-actions"><button className="primary-btn" type="submit" disabled={saving||!slots.length||!chosenTopic||!!conflict}>{saving?'Saving…':<><Plus size={17}/> {editing?'Save changes':'Add study entry'}</>}</button>{editing&&<button className="ghost-btn" type="button" onClick={resetForm}>Cancel edit</button>}</div>
     </form>
 
     <details className="settings panel" open={showSettings} onToggle={e=>setShowSettings(e.currentTarget.open)}>
@@ -268,10 +242,10 @@ export default function App() {
     <div className="shared-log">
       {loading?<div className="empty-state">Loading study history…</div>:Object.keys(grouped).length===0?<div className="empty-state"><NotebookPen size={25}/><strong>No sessions logged yet</strong><span>Your first study entry will appear here.</span></div>:
       Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).map(day=><section className="day-group" key={day}>
-        <div className="day-heading"><CalendarDays size={16}/><strong>{prettyDate(day)}</strong><span>{formatHours(grouped[day].reduce((s,r)=>s+hoursFor(r),0))} total hrs logged</span></div>
+        <div className="day-heading"><CalendarDays size={16}/><strong>{prettyDate(day)}</strong><span>{grouped[day].reduce((s,r)=>s+hoursFor(r),0)} total hrs logged</span></div>
         {grouped[day].map(row=><article className="log-entry" key={row.id}>
           <div className={`avatar ${row.person==='Samarth'?'green':'blue'}`}>{row.person[0]}</div>
-          <div className="entry-main"><div className="entry-top"><strong>{row.person}</strong><span className="entry-hours">{formatHours(hoursFor(row))} hrs</span></div><div className="entry-topic">{row.topic}</div>{row.is_custom ? <div className="entry-slots"><span>{row.start_time} – {row.end_time}</span><span>{formatHours(hoursFor(row))} hrs</span></div> : <div className="entry-slots">{(row.slots||[]).map(s=><span key={s}>{s}</span>)}</div>}{row.notes&&<p className="entry-notes">{row.notes}</p>}</div>
+          <div className="entry-main"><div className="entry-top"><strong>{row.person}</strong><span className="entry-hours">{hoursFor(row)} hrs</span></div><div className="entry-topic">{row.topic}</div><div className="entry-slots">{(row.slots||[]).map(s=><span key={s}>{s}</span>)}</div>{row.notes&&<p className="entry-notes">{row.notes}</p>}</div>
           {row.person===person&&<div className="entry-actions"><button className="icon-btn" title="Edit your entry" onClick={()=>startEdit(row)}><Pencil size={15}/></button><button className="icon-btn danger-icon" title="Delete entry" onClick={()=>deleteEntry(row.id)}><Trash2 size={15}/></button></div>}
         </article>)}
       </section>)}
