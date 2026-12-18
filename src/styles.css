@@ -8,7 +8,7 @@ body:before{content:none}
 
 
 
-.page{max-width:1120px;margin:0 auto;padding:28px 30px 680px;position:relative}
+.page{max-width:1120px;margin:0 auto;padding:28px 30px 580px;position:relative}
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:8px 0 26px;border-bottom:1px solid rgba(255,255,255,.45)}
 .brand{display:flex;align-items:center;gap:12px}
 .brand-mark{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.72);color:#c96a4c;border:1px solid rgba(255,255,255,.7);box-shadow:0 6px 20px rgba(28,36,48,.08);display:grid;place-items:center}
