@@ -63,12 +63,6 @@ When you push code changes to the connected GitHub branch, Vercel will automatic
 - Add an Ankita entry and confirm both stat cards/charts update.
 
 ## Slot definitions
-- M1: 9 AM-11 AM
-- M2: 10 AM-12 PM
-- M3: 11 AM-1 PM
-- E1: 5 PM-7 PM
-- E2: 7 PM-9 PM
-- E3: 9 PM-11 PM
-- E4: 3 PM-5 PM
-
-M1 and M3 do not overlap; M1+M2 and M2+M3 do overlap.
+- Each selected slot counts as 2 hours.
+- No clock times are assumed for the slots.
+- M1+M2 and M2+M3 trigger an overlap warning, as requested.
