@@ -8,7 +8,7 @@
 /* Obsidian glass theme */
 :root{color:#eee9df;background:#090a0c;color-scheme:dark}
 html{min-height:100%;background:#090a0c}
-body{min-height:100vh;color:#eee9df;background:radial-gradient(ellipse at 12% 8%,rgba(105,65,34,.34),transparent 34%),radial-gradient(ellipse at 88% 22%,rgba(94,66,43,.22),transparent 31%),radial-gradient(ellipse at 55% 82%,rgba(64,48,35,.2),transparent 42%),linear-gradient(135deg,#090a0c 0%,#111214 48%,#08090b 100%);background-attachment:fixed;position:relative}
+body{min-height:100vh;color:#eee9df;background-color:#090a0c;background-image:linear-gradient(180deg,rgba(7,9,12,.34) 0%,rgba(7,9,12,.46) 48%,rgba(7,9,12,.66) 100%),url('https://raw.githubusercontent.com/ansh3108/Travel_Guide/main/triston-dunn-rfj_wOYQkus-unsplash.jpg');background-size:cover;background-position:center 42%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:radial-gradient(rgba(210,177,135,.18) .65px,transparent .65px);background-size:5px 5px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
 .page{position:relative}
 .topbar{border-bottom-color:rgba(225,205,178,.13)}
@@ -20,7 +20,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 .intro h2 em{color:#d0a477}
 .intro p,.section-head p,.muted{color:#a49a8e}
 .intro-icon{background:linear-gradient(145deg,rgba(172,125,78,.24),rgba(71,57,45,.22));border:1px solid rgba(216,183,145,.18);color:#d5b187;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.stat-card,.panel,.day-group,.settings,.setup-card{background:linear-gradient(145deg,rgba(37,38,39,.68),rgba(19,20,22,.62));border:1px solid rgba(225,205,178,.16);box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.09);backdrop-filter:blur(22px) saturate(125%);-webkit-backdrop-filter:blur(22px) saturate(125%)}
+.stat-card,.panel,.day-group,.settings,.setup-card{background:linear-gradient(145deg,rgba(30,33,38,.60),rgba(12,15,19,.48));border:1px solid rgba(245,238,228,.19);box-shadow:0 18px 55px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.14);backdrop-filter:blur(24px) saturate(135%);-webkit-backdrop-filter:blur(24px) saturate(135%)}
 .stat-card{position:relative;overflow:hidden}
 .stat-card:before,.panel:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,236,210,.34),transparent);pointer-events:none}
 .avatar.green{background:rgba(176,132,87,.2);color:#e0b989}.avatar.blue{background:rgba(141,145,157,.2);color:#c4c6cd}
@@ -54,4 +54,4 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 footer{border-top-color:rgba(225,205,178,.13);color:#8e8172}
 .setup-card{color:#eee5da}.setup-card code{background:rgba(255,255,255,.08);color:#e2bd8d}
 @media(prefers-reduced-motion:no-preference){.stat-card,.panel,.day-group{transition:border-color .2s,transform .2s,box-shadow .2s}.stat-card:hover,.panel:hover{border-color:rgba(225,190,148,.25);box-shadow:0 22px 65px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.11)}}
-@media(max-width:760px){.page{background:transparent}.stat-card,.panel,.day-group{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}}
+@media(max-width:760px){.page{background:transparent}.stat-card,.panel,.day-group{backdrop-filter:blur(20px) saturate(130%);-webkit-backdrop-filter:blur(20px) saturate(130%)}body{background-attachment:scroll;background-position:center top}}
