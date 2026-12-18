@@ -1,12 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{font-family:'DM Sans',sans-serif;color:#1c2430;background:#cfd7e0;color-scheme:light;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}
-
-
 html{min-height:100%;background:#cfd7e0;overscroll-behavior-y:none}
-body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;position:relative}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-color:#cfd7e0;background-image:url('./trevor-hayes-IA8FR0RyJDE-unsplash.jpg');background-size:cover;background-position:center 60%;background-repeat:no-repeat}
 
+body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;background-image:url('./trevor-hayes-IA8FR0RyJDE-unsplash.jpg');background-size:cover;background-position:center 60%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
+body:before{content:none}
 
 
 
