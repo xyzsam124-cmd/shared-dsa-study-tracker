@@ -58,7 +58,8 @@ const getDurationHours = (start, end) => {
   const [sh, sm] = start.split(':').map(Number);
   const [eh, em] = end.split(':').map(Number);
   let minutes = (eh * 60 + em) - (sh * 60 + sm);
-  if (minutes <= 0) minutes += 24 * 60;
+  if (minutes === 0) return 0;
+  if (minutes < 0) minutes += 24 * 60;
   return minutes / 60;
 };
 
