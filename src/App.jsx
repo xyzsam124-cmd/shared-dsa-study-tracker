@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import {
   Activity, CalendarDays, Clock3, Flame, Pencil, Plus, Trash2,
   BookOpen, ChevronDown, ChevronUp, RefreshCw, AlertTriangle,
-  Check, X, Users, NotebookPen
+  Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -114,7 +114,59 @@ function StatCard({name,stats,accent}) {
   </section>;
 }
 
+function LoginScreen({ onUnlock }) {
+  const [profile,setProfile] = useState('Samarth');
+  const [password,setPassword] = useState('');
+  const [visible,setVisible] = useState(false);
+  const [remember,setRemember] = useState(true);
+  const [error,setError] = useState('');
+  const passphrases = { Samarth:'samlovesankita', Ankita:'ankitalovessam' };
+  function submit(e) {
+    e.preventDefault();
+    if (password !== passphrases[profile]) { setError('That passphrase doesn’t match this profile. Try again.'); return; }
+    setError('');
+    onUnlock(profile,remember);
+  }
+  return <main className="login-screen">
+    <header className="login-topbar"><div className="login-brand-mark"><Activity size={20}/></div><span>DSA STUDY TRACKER</span></header>
+    <section className="login-card">
+      <div className="login-profile">
+        <span className={`login-avatar ${profile==='Samarth'?'samarth':'ankita'}`}>{profile[0]}</span>
+        <strong>{profile}</strong>
+        <button type="button" onClick={()=>{setProfile(profile==='Samarth'?'Ankita':'Samarth');setPassword('');setError('');}}>Switch profile <ArrowUpRight size={15}/></button>
+      </div>
+      <div className="login-heading"><h1>Welcome back, {profile}</h1><p>Enter your workspace passphrase to unlock</p></div>
+      <form onSubmit={submit}>
+        <label className="login-label" htmlFor="workspace-passphrase">WORKSPACE PASSphrase</label>
+        <div className={`login-input-wrap ${error?'invalid':''}`}>
+          <KeyRound size={18}/>
+          <input id="workspace-passphrase" type={visible?'text':'password'} value={password} onChange={e=>{setPassword(e.target.value);setError('');}} placeholder="Enter passphrase" autoComplete="current-password" autoFocus/>
+          <button type="button" aria-label={visible?'Hide passphrase':'Show passphrase'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button>
+        </div>
+        {error&&<p className="login-error">{error}</p>}
+        <div className="login-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/><span>Remember this device</span></label><span className="login-private">Private shared workspace</span></div>
+        <button className="login-submit" type="submit"><LockKeyhole size={16}/> Unlock dashboard</button>
+      </form>
+      <div className="login-footnote">Shared workspace · Frontend passphrase lock</div>
+    </section>
+  </main>;
+}
+
 export default function App() {
+  const [unlocked,setUnlocked] = useState(()=>Boolean(localStorage.getItem('dsa_tracker_unlocked') || sessionStorage.getItem('dsa_tracker_unlocked')));
+  const [loginPerson,setLoginPerson] = useState(()=>localStorage.getItem('dsa_tracker_unlocked') || sessionStorage.getItem('dsa_tracker_unlocked') || 'Samarth');
+  function unlockDashboard(profile,remember) {
+    localStorage.removeItem('dsa_tracker_unlocked');
+    sessionStorage.removeItem('dsa_tracker_unlocked');
+    (remember?localStorage:sessionStorage).setItem('dsa_tracker_unlocked',profile);
+    setLoginPerson(profile);
+    setUnlocked(true);
+  }
+  function lockDashboard() {
+    localStorage.removeItem('dsa_tracker_unlocked');
+    sessionStorage.removeItem('dsa_tracker_unlocked');
+    setUnlocked(false);
+  }
   const today = useMemo(()=>new Date(),[]);
   const [person,setPerson] = useState('Samarth');
   const [date,setDate] = useState(dateKey(today));
@@ -179,6 +231,8 @@ export default function App() {
   }
   const grouped = rows.reduce((acc,row)=>{ (acc[row.study_date] ||= []).push(row); return acc; },{});
 
+  if (!unlocked) return <LoginScreen onUnlock={unlockDashboard}/>;
+
   if (!supabase) return <main className="page"><div className="setup-card">
     <div className="brand-mark"><Activity/></div><h1>Connect your Supabase project</h1>
     <p className="muted">The app is ready. Add your Supabase Project URL and publishable/anon key as environment variables to connect the shared database.</p>
@@ -188,7 +242,7 @@ export default function App() {
   return <main className="page">
     <header className="topbar">
       <div className="brand"><div className="brand-mark"><Activity/></div><div><div className="eyebrow">SAMARTH × ANKITA</div><h1>DSA Study Tracker</h1></div></div>
-      <div className="live-pill"><span/> Shared workspace</div>
+      <div className="topbar-actions"><div className="live-pill"><span/> Shared workspace</div><button className="lock-btn" onClick={lockDashboard}><LockKeyhole size={14}/> Lock</button></div>
     </header>
 
     <section className="intro">
