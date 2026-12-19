@@ -127,3 +127,36 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 
 
 
+
+
+/* Shared workspace passphrase screen */
+.login-screen{min-height:100vh;min-height:100svh;position:relative;display:grid;place-items:center;padding:76px 20px 30px;background:linear-gradient(180deg,rgba(255,247,244,.12),rgba(255,242,235,.08))}
+.login-topbar{position:absolute;top:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:11px;padding:0 28px;background:rgba(255,250,248,.68);border-bottom:1px solid rgba(255,255,255,.65);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:700 14px Manrope;letter-spacing:.5px;color:#22232a}
+.login-brand-mark{color:#c96a4c;display:grid;place-items:center}
+.login-card{width:min(100%,430px);padding:29px 29px 26px;border:1px solid rgba(255,255,255,.68);border-radius:19px;background:rgba(255,247,243,.72);box-shadow:0 22px 70px rgba(48,35,34,.2),inset 0 1px rgba(255,255,255,.78);backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%);color:#22232a}
+.login-profile{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:40px;background:rgba(255,255,255,.56);border:1px solid rgba(255,255,255,.76);box-shadow:0 5px 17px rgba(64,45,39,.07)}
+.login-avatar{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;font-weight:700;color:white;background:#c96a4c}
+.login-avatar.ankita{background:#a9788e}
+.login-profile strong{font-size:13px}
+.login-profile button{margin-left:auto;display:flex;align-items:center;gap:4px;border:0;background:none;color:#a96754;font:500 12px 'DM Sans';cursor:pointer}
+.login-heading{text-align:center;margin:29px 0 30px}
+.login-heading h1{font:800 clamp(21px,3vw,27px) Manrope;letter-spacing:-.6px;margin:0 0 7px;color:#20232b}
+.login-heading p{margin:0;color:#68616a;font-size:13px}
+.login-label{display:block;margin-bottom:8px;font-size:10px;font-weight:700;letter-spacing:1px;color:#77564e}
+.login-input-wrap{height:47px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:10px;border:1px solid rgba(105,76,67,.16);background:rgba(255,255,255,.68);color:#805e55}
+.login-input-wrap:focus-within{border-color:#c96a4c;box-shadow:0 0 0 3px rgba(201,106,76,.13)}
+.login-input-wrap.invalid{border-color:#bd5148}
+.login-input-wrap input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#25242a;font:600 14px 'DM Sans';letter-spacing:1.5px}
+.login-input-wrap input::placeholder{font-weight:400;letter-spacing:0;color:#9a8e8a}
+.login-input-wrap button{border:0;background:none;color:#776c6b;display:grid;place-items:center;padding:4px;cursor:pointer}
+.login-error{font-size:11px;color:#a83f37;margin:7px 0 0}
+.login-options{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 23px;font-size:11px;color:#514d50}
+.login-options label{display:flex;align-items:center;gap:7px;cursor:pointer}
+.login-options input{accent-color:#c96a4c;width:14px;height:14px;margin:0}
+.login-private{color:#a0786d}
+.login-submit{height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:#c96a4c;color:white;font:600 13px 'DM Sans';cursor:pointer;box-shadow:0 7px 17px rgba(201,106,76,.25);transition:transform .15s,background .15s}
+.login-submit:hover{background:#b85c40;transform:translateY(-1px)}
+.login-footnote{text-align:center;margin-top:27px;font-size:10px;color:#746b6b}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.lock-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:30px;border:1px solid rgba(255,255,255,.72);background:rgba(255,255,255,.65);color:#9e533c;font:600 11px 'DM Sans';cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+@media(max-width:520px){.login-topbar{padding:0 18px}.login-card{padding:23px 19px;border-radius:16px}.login-heading{margin:25px 0}.login-options{font-size:10px}.topbar-actions{gap:5px}.lock-btn{padding:7px 9px}.live-pill{display:none}}
