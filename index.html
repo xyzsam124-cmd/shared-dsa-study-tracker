@@ -3,8 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101827" />
+    <meta name="theme-color" content="#cfd7e0" />
     <title>DSA Study Tracker</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('study-tracker-theme');
+          if (saved === 'espresso') {
+            document.documentElement.setAttribute('data-theme', 'espresso');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#161418');
+          }
+        } catch (_) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
