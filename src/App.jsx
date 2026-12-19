@@ -118,14 +118,13 @@ function LoginScreen({ onUnlock }) {
   const [profile,setProfile] = useState('Samarth');
   const [password,setPassword] = useState('');
   const [visible,setVisible] = useState(false);
-  const [remember,setRemember] = useState(true);
   const [error,setError] = useState('');
   const passphrases = { Samarth:'samlovesankita', Ankita:'ankitalovessam' };
   function submit(e) {
     e.preventDefault();
     if (password !== passphrases[profile]) { setError('That passphrase doesn’t match this profile. Try again.'); return; }
     setError('');
-    onUnlock(profile,remember);
+    onUnlock(profile);
   }
   return <main className="login-screen">
     <header className="login-topbar"><div className="login-brand-mark"><Activity size={20}/></div><span>DSA STUDY TRACKER</span></header>
@@ -144,7 +143,7 @@ function LoginScreen({ onUnlock }) {
           <button type="button" aria-label={visible?'Hide passphrase':'Show passphrase'} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button>
         </div>
         {error&&<p className="login-error">{error}</p>}
-        <div className="login-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/><span>Remember this device</span></label><span className="login-private">Private shared workspace</span></div>
+        <div className="login-options"><span className="login-private">Private shared workspace</span></div>
         <button className="login-submit" type="submit"><LockKeyhole size={16}/> Unlock dashboard</button>
       </form>
       <div className="login-footnote">Shared workspace · Frontend passphrase lock</div>
@@ -153,27 +152,26 @@ function LoginScreen({ onUnlock }) {
 }
 
 export default function App() {
-  const [unlocked,setUnlocked] = useState(()=>Boolean(localStorage.getItem('dsa_tracker_unlocked') || sessionStorage.getItem('dsa_tracker_unlocked')));
-  const [loginPerson,setLoginPerson] = useState(()=>localStorage.getItem('dsa_tracker_unlocked') || sessionStorage.getItem('dsa_tracker_unlocked') || 'Samarth');
+  const [loginPerson,setLoginPerson] = useState(()=>sessionStorage.getItem('dsa_tracker_unlocked') || '');
+  const [unlocked,setUnlocked] = useState(()=>Boolean(sessionStorage.getItem('dsa_tracker_unlocked')));
   useEffect(() => {
   document.body.classList.toggle('is-auth-locked', !unlocked);
   return () => document.body.classList.remove('is-auth-locked');
 }, [unlocked]);
 
-  function unlockDashboard(profile,remember) {
-    localStorage.removeItem('dsa_tracker_unlocked');
-    sessionStorage.removeItem('dsa_tracker_unlocked');
-    (remember?localStorage:sessionStorage).setItem('dsa_tracker_unlocked',profile);
+  function unlockDashboard(profile) {
+    sessionStorage.setItem('dsa_tracker_unlocked',profile);
     setLoginPerson(profile);
+    setPerson(profile);
     setUnlocked(true);
   }
   function lockDashboard() {
-    localStorage.removeItem('dsa_tracker_unlocked');
     sessionStorage.removeItem('dsa_tracker_unlocked');
+    setLoginPerson('');
     setUnlocked(false);
   }
   const today = useMemo(()=>new Date(),[]);
-  const [person,setPerson] = useState('Samarth');
+  const [person,setPerson] = useState(()=>sessionStorage.getItem('dsa_tracker_unlocked') || 'Samarth');
   const [date,setDate] = useState(dateKey(today));
   const [slots,setSlots] = useState([]);
   const [topic,setTopic] = useState('');
@@ -212,7 +210,8 @@ export default function App() {
   function toggleSlot(slot) { setSlots(old=>old.includes(slot)?old.filter(s=>s!==slot):[...old,slot]); }
   function resetForm() { setSlots([]); setTopic(''); setCustomTopic(''); setNotes(''); setEditing(null); }
   function startEdit(row) {
-    setEditing(row.id); setPerson(row.person); setDate(row.study_date);
+    if (!loginPerson || row.person !== loginPerson) return;
+    setEditing(row.id); setPerson(loginPerson); setDate(row.study_date);
     setSlots(row.slots || []); setTopic(row.topic); setCustomTopic(''); setNotes(row.notes || '');
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -221,9 +220,9 @@ export default function App() {
     if (!supabase) return;
     if (!slots.length || !chosenTopic || conflict) return;
     setSaving(true); setNotice(''); setError('');
-    const payload = {person,study_date:date,slots:[...slots].sort(),topic:chosenTopic,notes};
+    const payload = {person:loginPerson,study_date:date,slots:[...slots].sort(),topic:chosenTopic,notes};
     const result = editing
-      ? await supabase.from('study_logs').update({...payload,updated_at:new Date().toISOString()}).eq('id',editing)
+      ? await supabase.from('study_logs').update({...payload,updated_at:new Date().toISOString()}).eq('id',editing).eq('person',loginPerson)
       : await supabase.from('study_logs').insert(payload);
     if (result.error) setError(result.error.message);
     else { setNotice(editing?'Entry updated.':'Study session saved.'); resetForm(); await loadRows(); }
@@ -231,7 +230,7 @@ export default function App() {
   }
   async function deleteEntry(id) {
     if (!supabase || !window.confirm('Delete this study entry?')) return;
-    const {error} = await supabase.from('study_logs').delete().eq('id',id);
+    const {error} = await supabase.from('study_logs').delete().eq('id',id).eq('person',loginPerson);
     if (error) setError(error.message); else { setNotice('Entry deleted.'); await loadRows(); }
   }
   const grouped = rows.reduce((acc,row)=>{ (acc[row.study_date] ||= []).push(row); return acc; },{});
@@ -278,7 +277,7 @@ export default function App() {
     <section className="section-head log-heading"><div><div className="eyebrow">DAILY CHECK-IN</div><h3>{editing?'Edit your entry':'Log a study session'}</h3><p>Each selected slot counts as 2 study hours.</p></div></section>
     <form className="panel form-panel" onSubmit={saveEntry}>
       <div className="field-label">I'M LOGGING AS</div>
-      <div className="person-switch">{PEOPLE.map(p=><button type="button" key={p} className={person===p?'selected':''} onClick={()=>setPerson(p)}><span className={`avatar small ${p==='Samarth'?'green':'blue'}`}>{p[0]}</span>{p}</button>)}</div>
+      <div className="person-switch"><button type="button" className="selected" disabled><span className={`avatar small ${loginPerson==='Samarth'?'green':'blue'}`}>{loginPerson[0]}</span>{loginPerson}</button></div>
       <div className="field"><label htmlFor="study-date">Study date</label><input id="study-date" type="date" value={date} onChange={e=>setDate(e.target.value)} required/></div>
       <div className="slot-columns">
         <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
