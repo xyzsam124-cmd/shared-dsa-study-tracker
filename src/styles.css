@@ -3,9 +3,8 @@
 *{box-sizing:border-box}
 html{min-height:100%;background:#cfd7e0;overscroll-behavior-y:none}
 
-body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;background-image:url('./brooklyn-bridge-bg.jpg');background-size:cover;background-position:center 60%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
+body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;background-image:url('./trevor-hayes-IA8FR0RyJDE-unsplash.jpg');background-size:cover;background-position:center 60%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
 body:before{content:none}
-body.is-auth-locked{background-image:url('./frost-sunset-auth.jpg');background-position:center}
 
 
 
