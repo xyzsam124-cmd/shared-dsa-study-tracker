@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
+import { jsPDF } from 'jspdf';
 import {
   Activity, CalendarDays, Clock3, Flame, Pencil, Plus, Trash2,
   BookOpen, ChevronDown, ChevronUp, RefreshCw, AlertTriangle,
@@ -96,6 +97,53 @@ function makeWeekChartData(rows, today) {
       Ankita: dayRows.filter(r=>r.person==='Ankita').reduce((s,r)=>s+hoursFor(r),0)
     };
   });
+}
+function downloadMonthlyReport(rows, today) {
+  const end = new Date(today);
+  const start = addDays(end, -29);
+  const startKey = dateKey(start);
+  const endKey = dateKey(end);
+  const reportRows = rows.filter(r => r.study_date >= startKey && r.study_date <= endKey);
+  const daily = Array.from({length:30}, (_,i) => {
+    const d = addDays(start, i);
+    const key = dateKey(d);
+    const dayRows = reportRows.filter(r => r.study_date === key);
+    return { date:d, key, samarth:dayRows.filter(r=>r.person==='Samarth').reduce((n,r)=>n+hoursFor(r),0), ankita:dayRows.filter(r=>r.person==='Ankita').reduce((n,r)=>n+hoursFor(r),0) };
+  });
+  const totals = { Samarth:daily.reduce((n,d)=>n+d.samarth,0), Ankita:daily.reduce((n,d)=>n+d.ankita,0) };
+  const pdf = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
+  const pageW = pdf.internal.pageSize.getWidth();
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(20); pdf.text('DSA Study Tracker — Monthly Report', 14, 18);
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(10);
+  pdf.text(start.toLocaleDateString() + ' – ' + end.toLocaleDateString() + '  |  Last 30 days', 14, 25);
+  pdf.setFontSize(11); pdf.setFont('helvetica','bold');
+  pdf.text('Samarth: ' + totals.Samarth + ' hrs', 14, 34);
+  pdf.text('Ankita: ' + totals.Ankita + ' hrs', 75, 34);
+  pdf.text('Combined: ' + (totals.Samarth + totals.Ankita) + ' hrs', 136, 34);
+  const x0=18, yBase=105, chartW=pageW-36, chartH=58, groupW=chartW/30;
+  const maxH=Math.max(2,...daily.map(d=>Math.max(d.samarth,d.ankita)));
+  pdf.setDrawColor(210); pdf.line(x0,yBase,x0+chartW,yBase);
+  for(let tick=1;tick<=4;tick++){ const y=yBase-chartH*tick/4; pdf.setDrawColor(232); pdf.line(x0,y,x0+chartW,y); pdf.setFontSize(7); pdf.setTextColor(100); pdf.text(String(Math.ceil(maxH*tick/4))+'h',x0-5,y+1,{align:'right'}); }
+  daily.forEach((d,i)=>{
+    const gx=x0+i*groupW; const bw=Math.max(1.05,groupW*0.34);
+    const h1=d.samarth/maxH*chartH, h2=d.ankita/maxH*chartH;
+    pdf.setFillColor(38,155,115); pdf.rect(gx+groupW*0.12,yBase-h1,bw,h1,'F');
+    pdf.setFillColor(98,137,216); pdf.rect(gx+groupW*0.55,yBase-h2,bw,h2,'F');
+    if(i%3===0 || i===29){ pdf.setFontSize(6.5); pdf.setTextColor(75); pdf.text(d.date.toLocaleDateString(undefined,{day:'numeric',month:'short'}),gx+groupW/2,yBase+5,{align:'center'}); }
+  });
+  pdf.setFontSize(8); pdf.setTextColor(38,155,115); pdf.text('■ Samarth', pageW-65, 25);
+  pdf.setTextColor(98,137,216); pdf.text('■ Ankita', pageW-32, 25);
+  let y=122;
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(13); pdf.setTextColor(30); pdf.text('Topics covered',14,y); y+=8;
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(9);
+  if(!reportRows.length){ pdf.text('No study sessions were logged during this period.',14,y); }
+  reportRows.sort((a,b)=>a.study_date.localeCompare(b.study_date) || a.person.localeCompare(b.person)).forEach(r=>{
+    const line = prettyDate(r.study_date) + '  |  ' + r.person + '  |  ' + r.topic + '  |  ' + hoursFor(r) + ' hrs';
+    const wrapped=pdf.splitTextToSize(line,pageW-28);
+    if(y+wrapped.length*5>190){ pdf.addPage(); y=18; pdf.setFont('helvetica','bold'); pdf.setFontSize(13); pdf.text('Topics covered (continued)',14,y); y+=8; pdf.setFont('helvetica','normal'); pdf.setFontSize(9); }
+    pdf.text(wrapped,14,y); y+=wrapped.length*5+2;
+  });
+  pdf.save('DSA-monthly-report-' + endKey + '.pdf');
 }
 function overlapMessage(slots) {
   if (slots.includes('M1') && slots.includes('M2')) return 'M1 and M2 overlap from 10:00–11:00 AM.';
@@ -257,7 +305,7 @@ export default function App() {
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
     {notice && <div className="alert success"><Check size={17}/>{notice}<button className="icon-btn" onClick={()=>setNotice('')}><X size={15}/></button></div>}
 
-    <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></section>
+    <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
       <StatCard name="Samarth" stats={stats.Samarth} accent="green"/>
       <StatCard name="Ankita" stats={stats.Ankita} accent="blue"/>
