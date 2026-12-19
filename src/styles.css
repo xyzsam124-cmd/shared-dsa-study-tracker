@@ -119,14 +119,17 @@
 * { box-sizing: border-box; }
 html { min-height: 100%; background: var(--bg-fallback); overscroll-behavior-y: none; }
 
+html { min-height: 100%; background: var(--bg-fallback); overscroll-behavior-y: none; }
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
   color: var(--text-body);
-  background-color: var(--bg-fallback);
+  background: transparent;
   position: relative;
-  transition: color 0.2s ease, background-color 0.2s ease;
+  isolation: isolate;
+  transition: color 0.2s ease;
 }
 
 body::before {
@@ -136,11 +139,13 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background-color: var(--bg-fallback);
-  background-image: url('./trevor-hayes-IA8FR0RyJDE-unsplash.jpg');
+  background-image: url('/shared-dsa-study-tracker/trevor-hayes-IA8FR0RyJDE-unsplash.jpg');
   background-size: cover;
   background-position: var(--wallpaper-pos);
   background-repeat: no-repeat;
 }
+
+
 
 .page { max-width: 1120px; margin: 0 auto; padding: 28px 30px 580px; position: relative; }
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 26px; border-bottom: 1px solid var(--topbar-border); }
