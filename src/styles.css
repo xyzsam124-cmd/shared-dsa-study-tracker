@@ -3,8 +3,9 @@
 *{box-sizing:border-box}
 html{min-height:100%;background:#cfd7e0;overscroll-behavior-y:none}
 
-body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;background-image:url('./trevor-hayes-IA8FR0RyJDE-unsplash.jpg');background-size:cover;background-position:center 60%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
+body{margin:0;min-width:320px;min-height:100vh;color:#1c2430;background-color:#cfd7e0;background-image:url('./brooklyn-bridge-bg.jpg');background-size:cover;background-position:center 60%;background-repeat:no-repeat;background-attachment:fixed;position:relative}
 body:before{content:none}
+body.is-auth-locked{background-image:url('./frost-sunset-auth.jpg');background-position:center}
 
 
 
@@ -130,7 +131,10 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 
 
 /* Shared workspace passphrase screen */
-.login-screen{min-height:100vh;min-height:100svh;position:relative;display:grid;place-items:center;padding:76px 20px 30px;background:linear-gradient(180deg,rgba(255,247,244,.12),rgba(255,242,235,.08))}
+.login-screen{min-height:100vh;min-height:100svh;position:relative;display:grid;place-items:center;padding:76px 20px 30px;background:url('./frost-sunset-auth.jpg') center/cover no-repeat fixed}
+.login-screen::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(255,247,244,.18),rgba(255,242,235,.14));pointer-events:none}
+.login-screen > *{position:relative;z-index:1}
+
 .login-topbar{position:absolute;top:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:11px;padding:0 28px;background:rgba(255,250,248,.68);border-bottom:1px solid rgba(255,255,255,.65);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:700 14px Manrope;letter-spacing:.5px;color:#22232a}
 .login-brand-mark{color:#c96a4c;display:grid;place-items:center}
 .login-card{width:min(100%,430px);padding:29px 29px 26px;border:1px solid rgba(255,255,255,.68);border-radius:19px;background:rgba(255,247,243,.72);box-shadow:0 22px 70px rgba(48,35,34,.2),inset 0 1px rgba(255,255,255,.78);backdrop-filter:blur(24px) saturate(125%);-webkit-backdrop-filter:blur(24px) saturate(125%);color:#22232a}
