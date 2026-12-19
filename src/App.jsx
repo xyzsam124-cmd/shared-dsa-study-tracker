@@ -155,6 +155,11 @@ function LoginScreen({ onUnlock }) {
 export default function App() {
   const [unlocked,setUnlocked] = useState(()=>Boolean(localStorage.getItem('dsa_tracker_unlocked') || sessionStorage.getItem('dsa_tracker_unlocked')));
   const [loginPerson,setLoginPerson] = useState(()=>localStorage.getItem('dsa_tracker_unlocked') || sessionStorage.getItem('dsa_tracker_unlocked') || 'Samarth');
+  useEffect(() => {
+  document.body.classList.toggle('is-auth-locked', !unlocked);
+  return () => document.body.classList.remove('is-auth-locked');
+}, [unlocked]);
+
   function unlockDashboard(profile,remember) {
     localStorage.removeItem('dsa_tracker_unlocked');
     sessionStorage.removeItem('dsa_tracker_unlocked');
