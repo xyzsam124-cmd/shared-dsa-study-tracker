@@ -126,4 +126,4 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 @media(max-width:390px){.slot-grid.evening{grid-template-columns:repeat(2,1fr)}.stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.stat-grid div{grid-template-columns:15px 1fr}.stat-grid strong{font-size:12px}}
 
 
-thhis is the existing styles.css
+
