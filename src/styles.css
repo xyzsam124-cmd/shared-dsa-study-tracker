@@ -170,3 +170,6 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 .topbar-actions{display:flex;align-items:center;gap:8px}
 .lock-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:30px;border:1px solid rgba(255,255,255,.72);background:rgba(255,255,255,.65);color:#9e533c;font:600 11px 'DM Sans';cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 @media(max-width:520px){.login-topbar{padding:0 18px}.login-card{padding:23px 19px;border-radius:16px}.login-heading{margin:25px 0}.login-options{font-size:10px}.topbar-actions{gap:5px}.lock-btn{padding:7px 9px}.live-pill{display:none}}
+
+.overview-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.overview-actions{justify-content:flex-end}.overview-actions .ghost-btn{font-size:10px;padding:7px 8px}}
