@@ -130,6 +130,11 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 
 
 /* Shared workspace passphrase screen */
+.login-screen {
+  filter: contrast(1.06) brightness(0.96);
+}
+
+
 .login-screen{min-height:100vh;min-height:100svh;position:relative;display:grid;place-items:center;padding:76px 20px 30px;background:url('./frost-sunset-auth.jpg') center/cover no-repeat fixed}
 .login-screen::before{content:'';position:fixed;inset:0;background:linear-gradient(180deg,rgba(255,247,244,.18),rgba(255,242,235,.14));pointer-events:none}
 .login-screen > *{position:relative;z-index:1}
