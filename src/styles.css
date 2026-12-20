@@ -268,3 +268,9 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 .slot:hover,.ghost-btn:hover,.icon-btn:hover{
   background:rgba(190,201,215,.48);
 }
+
+/* Slightly strengthen text contrast across the interface */
+body :where(h1,h2,h3,h4,p,span,strong,small,label,button,input,textarea,select,summary,footer,em),
+body svg text{
+  text-shadow:0 0 .35px currentColor;
+}
