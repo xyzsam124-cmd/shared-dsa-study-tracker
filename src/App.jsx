@@ -328,18 +328,8 @@ export default function App() {
       <div className="person-switch"><button type="button" className="selected" disabled><span className={`avatar small ${loginPerson==='Samarth'?'green':'blue'}`}>{loginPerson[0]}</span>{loginPerson}</button></div>
       <div className="field"><label htmlFor="study-date">Study date</label><input id="study-date" type="date" value={date} onChange={e=>setDate(e.target.value)} required/></div>
       <div className="slot-columns">
-        <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
+        <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}<button type="button" className={`slot custom-slot ${slots.includes('C')?'active':''}`} onClick={()=>toggleSlot('C')}><strong>C <span className="custom-slot-name">(Custom)</span></strong><small className="slot-time">Flexible study block</small><small>2 study hours</small></button></div></div>
         <div><div className="field-label">EVENING / NIGHT SLOTS</div><div className="slot-grid evening">{EVENING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
-      </div>
-      <div className="custom-slot-section">
-        <div className="field-label">CUSTOM SLOT</div>
-        <div className="slot-grid custom-slot-grid">
-          <button type="button" className={`slot custom-slot ${slots.includes('C')?'active':''}`} onClick={()=>toggleSlot('C')}>
-            <strong>C <span className="custom-slot-name">(Custom)</span></strong>
-            <small className="slot-time">Flexible study block</small>
-            <small>2 study hours</small>
-          </button>
-        </div>
       </div>
       {conflict && <div className="alert error compact"><AlertTriangle size={16}/>{conflict} Remove one of the overlapping slots to continue.</div>}
       <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{slots.length} <small>/ 8</small></strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{slots.length*2}<small> hrs</small></strong></div></div>
