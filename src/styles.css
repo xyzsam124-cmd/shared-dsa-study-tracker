@@ -182,3 +182,13 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 .stat-head .avatar.ankita + strong{color:#5C3A21}
 .recharts-legend-item:nth-child(1) .recharts-legend-item-text{color:#8A693F!important}
 .recharts-legend-item:nth-child(2) .recharts-legend-item-text{color:#5C3A21!important}
+
+/* Sunset headline and wallpaper-matched profile accents */
+.intro h2 em{background:linear-gradient(100deg,#E86F7A 0%,#F29F79 52%,#F4B860 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand-mark,.intro-icon,.login-brand-mark{color:#E86F7A}
+.avatar.samarth{background:rgba(107,144,113,.18);color:#6B9071}
+.avatar.ankita{background:rgba(90,112,140,.17);color:#5A708C}
+.stat-head .avatar.samarth + strong{color:#6B9071}
+.stat-head .avatar.ankita + strong{color:#5A708C}
+.recharts-legend-item:nth-child(1) .recharts-legend-item-text{color:#6B9071!important}
+.recharts-legend-item:nth-child(2) .recharts-legend-item-text{color:#5A708C!important}
