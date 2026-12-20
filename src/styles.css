@@ -192,3 +192,6 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 .stat-head .avatar.ankita + strong{color:#5A708C}
 .recharts-legend-item:nth-child(1) .recharts-legend-item-text{color:#6B9071!important}
 .recharts-legend-item:nth-child(2) .recharts-legend-item-text{color:#5A708C!important}
+
+.login-avatar.samarth{background:#6B9071;color:#fff}
+.login-avatar.ankita{background:#5A708C;color:#fff}
