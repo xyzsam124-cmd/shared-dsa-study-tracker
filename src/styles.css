@@ -226,3 +226,16 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 .login-submit{background:linear-gradient(105deg,#E86F7A,#F29F79);box-shadow:0 7px 17px rgba(232,111,122,.22)}
 .login-submit:hover{background:linear-gradient(105deg,#d85f6b,#e58e68)}
 .lock-btn{color:#394452}
+
+
+.rotating-quote{
+  min-height:1.6em;
+  animation:quoteFadeSlide .65s ease both;
+}
+@keyframes quoteFadeSlide{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .rotating-quote{animation:none}
+}
