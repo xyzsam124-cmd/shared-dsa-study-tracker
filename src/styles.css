@@ -174,3 +174,11 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 .overview-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .overview-actions .ghost-btn + .ghost-btn{margin-left:4px}
 @media(max-width:520px){.overview-actions{justify-content:flex-end}.overview-actions .ghost-btn{font-size:10px;padding:7px 8px}}
+
+/* Samarth beige and Ankita brown identity colours */
+.avatar.samarth{background:rgba(194,155,104,.24);color:#8d6a3c}
+.avatar.ankita{background:rgba(92,58,33,.16);color:#5C3A21}
+.stat-head .avatar.samarth + strong{color:#9b7748}
+.stat-head .avatar.ankita + strong{color:#5C3A21}
+.recharts-legend-item:nth-child(1) .recharts-legend-item-text{color:#9b7748!important}
+.recharts-legend-item:nth-child(2) .recharts-legend-item-text{color:#5C3A21!important}
