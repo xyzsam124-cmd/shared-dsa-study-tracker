@@ -18,7 +18,7 @@ body:before{content:none}
 .live-pill span{display:inline-block;width:7px;height:7px;background:#C29B68;border-radius:50%;margin-right:6px}
 .intro{display:flex;justify-content:space-between;align-items:center;padding:32px 0 25px}
 .intro h2{font:800 clamp(27px,4vw,38px) Manrope;margin:8px 0}
-.intro h2 em{font-style:normal;color:#C29B68}
+.intro h2 em{font-style:normal;color:#5C3A21}
 .intro p,.section-head p{color:#555f6b;margin:5px 0;font-size:13px}
 .intro-icon{width:66px;height:66px;border-radius:20px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#C29B68;display:grid;place-items:center}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:23px 0 13px}
