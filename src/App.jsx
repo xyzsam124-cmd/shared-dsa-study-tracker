@@ -52,7 +52,7 @@ const parseDate = s => { const [y,m,d] = s.split('-').map(Number); return new Da
 const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 const startOfWeek = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; };
 const prettyDate = s => parseDate(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
-const hoursFor = row => (row.slots?.length || 0) * 2;
+const hoursFor = row => (row.slots || []).reduce((total,slot)=>total+(slot==='C1'?1:2),0);
 
 function getStats(rows, person, today) {
   const mine = rows.filter(r => r.person === person);
@@ -322,17 +322,17 @@ export default function App() {
       </div>
     </section>
 
-    <section className="section-head log-heading"><div><div className="eyebrow">DAILY CHECK-IN</div><h3>{editing?'Edit your entry':'Log a study session'}</h3><p>Each selected slot counts as 2 study hours.</p></div></section>
+    <section className="section-head log-heading"><div><div className="eyebrow">DAILY CHECK-IN</div><h3>{editing?'Edit your entry':'Log a study session'}</h3><p>Each selected slot counts for the hours shown.</p></div></section>
     <form className="panel form-panel" onSubmit={saveEntry}>
       <div className="field-label">I'M LOGGING AS</div>
       <div className="person-switch"><button type="button" className="selected" disabled><span className={`avatar small ${loginPerson==='Samarth'?'green':'blue'}`}>{loginPerson[0]}</span>{loginPerson}</button></div>
       <div className="field"><label htmlFor="study-date">Study date</label><input id="study-date" type="date" value={date} onChange={e=>setDate(e.target.value)} required/></div>
       <div className="slot-columns">
-        <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}<button type="button" className={`slot custom-slot ${slots.includes('C')?'active':''}`} onClick={()=>toggleSlot('C')}><strong>C <span className="custom-slot-name">(Custom)</span></strong><small className="slot-time">Flexible study block</small><small>2 study hours</small></button></div></div>
+        <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}<button type="button" className={`slot custom-slot ${slots.includes('C1')?'active':''}`} onClick={()=>toggleSlot('C1')}><strong>C1 <span className="custom-slot-name">(Custom)</span></strong><small className="slot-time">Flexible study block</small><small>1 study hour</small></button><button type="button" className={`slot custom-slot ${slots.includes('C2')?'active':''}`} onClick={()=>toggleSlot('C2')}><strong>C2 <span className="custom-slot-name">(Custom)</span></strong><small className="slot-time">Flexible study block</small><small>2 study hours</small></button></div></div>
         <div><div className="field-label">EVENING / NIGHT SLOTS</div><div className="slot-grid evening">{EVENING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
       </div>
       {conflict && <div className="alert error compact"><AlertTriangle size={16}/>{conflict} Remove one of the overlapping slots to continue.</div>}
-      <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{slots.length} <small>/ 8</small></strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{slots.length*2}<small> hrs</small></strong></div></div>
+      <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{slots.length} <small>/ 9</small></strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{slots.reduce((total,slot)=>total+(slot==='C1'?1:2),0)}<small> hrs</small></strong></div></div>
       <div className="field"><label htmlFor="topic">Topic studied</label><select id="topic" value={topic} onChange={e=>{setTopic(e.target.value);setCustomTopic('');}}><option value="">Choose a SigmaX roadmap topic…</option>{topics.map(t=><option key={t.label} value={t.value}>{t.label}</option>)}</select></div>
       <div className="field"><label htmlFor="custom-topic">Or enter a custom topic</label><input id="custom-topic" value={customTopic} onChange={e=>setCustomTopic(e.target.value)} placeholder="e.g. Two pointers, recursion practice"/></div>
       <div className="field"><label htmlFor="notes">Additional details / comments <span className="muted">(optional)</span></label><textarea id="notes" rows="4" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="What did you cover? What was difficult? Add any notes for later…"/></div>
