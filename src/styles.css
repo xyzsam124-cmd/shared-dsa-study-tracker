@@ -274,3 +274,11 @@ body :where(h1,h2,h3,h4,p,span,strong,small,label,button,input,textarea,select,s
 body svg text{
   text-shadow:0 0 .35px currentColor;
 }
+
+/* Further improve legibility without changing the visual theme */
+body :where(h1,h2,h3,h4,p,span,strong,small,label,button,input,textarea,select,summary,footer,em){
+  text-shadow:0 0 .65px currentColor;
+}
+body :where(.muted,.intro p,.section-head p,.week-hours span,.stat-grid span,.entry-notes,.empty-state,.login-heading p,.login-footnote){
+  color:#414d5b;
+}
