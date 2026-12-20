@@ -127,12 +127,12 @@ function downloadMonthlyReport(rows, today) {
   daily.forEach((d,i)=>{
     const gx=x0+i*groupW; const bw=Math.max(1.05,groupW*0.34);
     const h1=d.samarth/maxH*chartH, h2=d.ankita/maxH*chartH;
-    pdf.setFillColor(38,155,115); pdf.rect(gx+groupW*0.12,yBase-h1,bw,h1,'F');
-    pdf.setFillColor(98,137,216); pdf.rect(gx+groupW*0.55,yBase-h2,bw,h2,'F');
+    pdf.setFillColor(194,155,104); pdf.rect(gx+groupW*0.12,yBase-h1,bw,h1,'F');
+    pdf.setFillColor(92,58,33); pdf.rect(gx+groupW*0.55,yBase-h2,bw,h2,'F');
     if(i%3===0 || i===29){ pdf.setFontSize(6.5); pdf.setTextColor(75); pdf.text(d.date.toLocaleDateString(undefined,{day:'numeric',month:'short'}),gx+groupW/2,yBase+5,{align:'center'}); }
   });
-  pdf.setFontSize(8); pdf.setTextColor(38,155,115); pdf.text('■ Samarth', pageW-65, 25);
-  pdf.setTextColor(98,137,216); pdf.text('■ Ankita', pageW-32, 25);
+  pdf.setFontSize(8); pdf.setTextColor(194,155,104); pdf.text('■ Samarth', pageW-65, 25);
+  pdf.setTextColor(92,58,33); pdf.text('■ Ankita', pageW-32, 25);
   let y=122;
   pdf.setFont('helvetica','bold'); pdf.setFontSize(13); pdf.setTextColor(30); pdf.text('Topics covered',14,y); y+=8;
   pdf.setFont('helvetica','normal'); pdf.setFontSize(9);
@@ -307,14 +307,14 @@ export default function App() {
 
     <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
-      <StatCard name="Samarth" stats={stats.Samarth} accent="green"/>
-      <StatCard name="Ankita" stats={stats.Ankita} accent="blue"/>
+      <StatCard name="Samarth" stats={stats.Samarth} accent="samarth"/>
+      <StatCard name="Ankita" stats={stats.Ankita} accent="ankita"/>
     </div>
 
     <section className="charts-grid">
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">THIS WEEK</div><h3>Daily study hours</h3></div><span className="chart-tag">Mon – Sun</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekChart} barGap={5} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#269b73" radius={[4,4,0,0]}/><Bar dataKey="Ankita" fill="#6289d8" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div>
+        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekChart} barGap={5} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C29B68" radius={[4,4,0,0]}/><Bar dataKey="Ankita" fill="#5C3A21" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">LAST 14 DAYS</div><h3>Study consistency</h3></div><span className="chart-tag">Hours / day</span></div>
@@ -325,7 +325,7 @@ export default function App() {
     <section className="section-head log-heading"><div><div className="eyebrow">DAILY CHECK-IN</div><h3>{editing?'Edit your entry':'Log a study session'}</h3><p>Each selected slot counts for the hours shown.</p></div></section>
     <form className="panel form-panel" onSubmit={saveEntry}>
       <div className="field-label">I'M LOGGING AS</div>
-      <div className="person-switch"><button type="button" className="selected" disabled><span className={`avatar small ${loginPerson==='Samarth'?'green':'blue'}`}>{loginPerson[0]}</span>{loginPerson}</button></div>
+      <div className="person-switch"><button type="button" className="selected" disabled><span className={`avatar small ${loginPerson==='Samarth'?'samarth':'ankita'}`}>{loginPerson[0]}</span>{loginPerson}</button></div>
       <div className="field"><label htmlFor="study-date">Study date</label><input id="study-date" type="date" value={date} onChange={e=>setDate(e.target.value)} required/></div>
       <div className="slot-columns">
         <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}<button type="button" className={`slot custom-slot ${slots.includes('C1')?'active':''}`} onClick={()=>toggleSlot('C1')}><strong>C1 <span className="custom-slot-name">(Custom)</span></strong><small className="slot-time">Flexible study block</small><small>1 study hour</small></button><button type="button" className={`slot custom-slot ${slots.includes('C2')?'active':''}`} onClick={()=>toggleSlot('C2')}><strong>C2 <span className="custom-slot-name">(Custom)</span></strong><small className="slot-time">Flexible study block</small><small>2 study hours</small></button></div></div>
@@ -350,7 +350,7 @@ export default function App() {
       Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).map(day=><section className="day-group" key={day}>
         <div className="day-heading"><CalendarDays size={16}/><strong>{prettyDate(day)}</strong><span>{grouped[day].reduce((s,r)=>s+hoursFor(r),0)} total hrs logged</span></div>
         {grouped[day].map(row=><article className="log-entry" key={row.id}>
-          <div className={`avatar ${row.person==='Samarth'?'green':'blue'}`}>{row.person[0]}</div>
+          <div className={`avatar ${row.person==='Samarth'?'samarth':'ankita'}`}>{row.person[0]}</div>
           <div className="entry-main"><div className="entry-top"><strong>{row.person}</strong><span className="entry-hours">{hoursFor(row)} hrs</span></div><div className="entry-topic">{row.topic}</div><div className="entry-slots">{(row.slots||[]).map(s=><span key={s}>{s}</span>)}</div>{row.notes&&<p className="entry-notes">{row.notes}</p>}</div>
           {row.person===person&&<div className="entry-actions"><button className="icon-btn" title="Edit your entry" onClick={()=>startEdit(row)}><Pencil size={15}/></button><button className="icon-btn danger-icon" title="Delete entry" onClick={()=>deleteEntry(row.id)}><Trash2 size={15}/></button></div>}
         </article>)}
