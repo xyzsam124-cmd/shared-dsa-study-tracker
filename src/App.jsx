@@ -318,7 +318,7 @@ export default function App() {
       </div>
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">LAST 14 DAYS</div><h3>Study consistency</h3></div><span className="chart-tag">Hours / day</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#269b73" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#6289d8" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
+        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C29B68" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#5C3A21" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
     </section>
 
