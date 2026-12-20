@@ -331,8 +331,18 @@ export default function App() {
         <div><div className="field-label">MORNING SLOTS</div><div className="slot-grid morning">{MORNING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
         <div><div className="field-label">EVENING / NIGHT SLOTS</div><div className="slot-grid evening">{EVENING.map(s=><button type="button" key={s} className={`slot ${slots.includes(s)?'active':''}`} onClick={()=>toggleSlot(s)}><strong>{s}</strong><small className="slot-time">{SLOT_TIMES[s]}</small><small>2 study hours</small></button>)}</div></div>
       </div>
+      <div className="custom-slot-section">
+        <div className="field-label">CUSTOM SLOT</div>
+        <div className="slot-grid custom-slot-grid">
+          <button type="button" className={`slot custom-slot ${slots.includes('C')?'active':''}`} onClick={()=>toggleSlot('C')}>
+            <strong>C <span className="custom-slot-name">(Custom)</span></strong>
+            <small className="slot-time">Flexible study block</small>
+            <small>2 study hours</small>
+          </button>
+        </div>
+      </div>
       {conflict && <div className="alert error compact"><AlertTriangle size={16}/>{conflict} Remove one of the overlapping slots to continue.</div>}
-      <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{slots.length} <small>/ 7</small></strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{slots.length*2}<small> hrs</small></strong></div></div>
+      <div className="hours-summary"><div><span className="muted">Selected slots</span><strong>{slots.length} <small>/ 8</small></strong></div><div className="hours-total"><span className="muted">Total study time</span><strong>{slots.length*2}<small> hrs</small></strong></div></div>
       <div className="field"><label htmlFor="topic">Topic studied</label><select id="topic" value={topic} onChange={e=>{setTopic(e.target.value);setCustomTopic('');}}><option value="">Choose a SigmaX roadmap topic…</option>{topics.map(t=><option key={t.label} value={t.value}>{t.label}</option>)}</select></div>
       <div className="field"><label htmlFor="custom-topic">Or enter a custom topic</label><input id="custom-topic" value={customTopic} onChange={e=>setCustomTopic(e.target.value)} placeholder="e.g. Two pointers, recursion practice"/></div>
       <div className="field"><label htmlFor="notes">Additional details / comments <span className="muted">(optional)</span></label><textarea id="notes" rows="4" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="What did you cover? What was difficult? Add any notes for later…"/></div>
