@@ -110,7 +110,7 @@ body:before{content:none}
 .entry-hours{color:#5C3A21;font-weight:700;font-size:11px}
 .entry-topic{font-weight:600;font-size:13px;margin-top:5px;color:#182230}
 .entry-slots{display:flex;gap:5px;margin-top:7px}
-.entry-slots span{font-size:9px;font-weight:700;color:#5C3A21;background:rgba(194,155,104,.13);border:1px solid rgba(201,106,76,.2);border-radius:5px;padding:4px 6px}
+.entry-slots span{font-size:9px;font-weight:700;color:#5C3A21;background:rgba(194,155,104,.13);border:1px solid rgba(194,155,104,.2);border-radius:5px;padding:4px 6px}
 .entry-notes{font-size:12px;line-height:1.5;color:#5b6571;margin:8px 0 0;white-space:pre-wrap}
 .entry-actions{display:flex;gap:5px}
 .icon-btn{padding:7px}
