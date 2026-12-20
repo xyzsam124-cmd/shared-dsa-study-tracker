@@ -15,6 +15,13 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
+const DSA_QUOTES = [
+  "The problem that takes you three hours today might take you three minutes tomorrow.",
+  "Every wrong submission teaches you something the accepted one never could.",
+  "Behind every efficient algorithm is a thousand inefficient attempts.",
+  "You aren't just solving problems. You're training your mind to think differently.",
+  "The goal isn't to solve more problems. It's to become someone who can solve harder ones."
+];
 const PEOPLE = ['Samarth', 'Ankita'];
 const MORNING = ['M1', 'M2', 'M3'];
 const EVENING = ['E1', 'E2', 'E3', 'E4'];
@@ -200,6 +207,11 @@ function LoginScreen({ onUnlock }) {
 }
 
 export default function App() {
+  const [quoteIndex,setQuoteIndex] = useState(0);
+  useEffect(()=>{
+    const timer=setInterval(()=>setQuoteIndex(index=>(index+1)%DSA_QUOTES.length),5000);
+    return ()=>clearInterval(timer);
+  },[]);
   const [loginPerson,setLoginPerson] = useState(()=>sessionStorage.getItem('dsa_tracker_unlocked') || '');
   const [unlocked,setUnlocked] = useState(()=>Boolean(sessionStorage.getItem('dsa_tracker_unlocked')));
   useEffect(() => {
@@ -298,7 +310,7 @@ export default function App() {
     </header>
 
     <section className="intro">
-      <div><div className="eyebrow">CONSISTENCY OVER INTENSITY</div><h2>Your progress, <em>in hours.</em></h2><p>Log your sessions. Keep each other accountable.</p></div>
+      <div><div className="eyebrow">CONSISTENCY OVER INTENSITY</div><h2>Your progress, <em>in hours.</em></h2><p className="rotating-quote" key={quoteIndex} aria-live="polite">{DSA_QUOTES[quoteIndex]}</p></div>
       <div className="intro-icon"><BookOpen size={30}/></div>
     </section>
 
