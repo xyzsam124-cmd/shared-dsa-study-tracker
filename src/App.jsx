@@ -127,12 +127,12 @@ function downloadMonthlyReport(rows, today) {
   daily.forEach((d,i)=>{
     const gx=x0+i*groupW; const bw=Math.max(1.05,groupW*0.34);
     const h1=d.samarth/maxH*chartH, h2=d.ankita/maxH*chartH;
-    pdf.setFillColor(194,155,104); pdf.rect(gx+groupW*0.12,yBase-h1,bw,h1,'F');
-    pdf.setFillColor(92,58,33); pdf.rect(gx+groupW*0.55,yBase-h2,bw,h2,'F');
+    pdf.setFillColor(107,144,113); pdf.rect(gx+groupW*0.12,yBase-h1,bw,h1,'F');
+    pdf.setFillColor(90,112,140); pdf.rect(gx+groupW*0.55,yBase-h2,bw,h2,'F');
     if(i%3===0 || i===29){ pdf.setFontSize(6.5); pdf.setTextColor(75); pdf.text(d.date.toLocaleDateString(undefined,{day:'numeric',month:'short'}),gx+groupW/2,yBase+5,{align:'center'}); }
   });
-  pdf.setFontSize(8); pdf.setTextColor(194,155,104); pdf.text('■ Samarth', pageW-65, 25);
-  pdf.setTextColor(92,58,33); pdf.text('■ Ankita', pageW-32, 25);
+  pdf.setFontSize(8); pdf.setTextColor(107,144,113); pdf.text('■ Samarth', pageW-65, 25);
+  pdf.setTextColor(90,112,140); pdf.text('■ Ankita', pageW-32, 25);
   let y=122;
   pdf.setFont('helvetica','bold'); pdf.setFontSize(13); pdf.setTextColor(30); pdf.text('Topics covered',14,y); y+=8;
   pdf.setFont('helvetica','normal'); pdf.setFontSize(9);
@@ -314,11 +314,11 @@ export default function App() {
     <section className="charts-grid">
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">THIS WEEK</div><h3>Daily study hours</h3></div><span className="chart-tag">Mon – Sun</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekChart} barGap={5} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C29B68" radius={[4,4,0,0]}/><Bar dataKey="Ankita" fill="#5C3A21" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div>
+        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekChart} barGap={5} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#6B9071" radius={[4,4,0,0]}/><Bar dataKey="Ankita" fill="#5A708C" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">LAST 14 DAYS</div><h3>Study consistency</h3></div><span className="chart-tag">Hours / day</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C29B68" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#5C3A21" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
+        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#6B9071" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#5A708C" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
     </section>
 
