@@ -256,3 +256,15 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 .slot:hover,.ghost-btn:hover,.icon-btn:hover{
   background:rgba(175,188,205,.48);
 }
+
+/* Slightly lighten the frosted dashboard tiles */
+.stat-card,.panel,.day-group,.settings,.setup-card{
+  background:rgba(165,178,195,.34);
+}
+.day-heading{background:rgba(145,160,180,.27)}
+.slot,.person-switch button,.hours-summary,.ghost-btn,.icon-btn,.lock-btn{
+  background:rgba(175,188,205,.38);
+}
+.slot:hover,.ghost-btn:hover,.icon-btn:hover{
+  background:rgba(190,201,215,.48);
+}
