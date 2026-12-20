@@ -239,3 +239,20 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 @media(prefers-reduced-motion:reduce){
   .rotating-quote{animation:none}
 }
+
+/* Darker, more transparent frosted tiles */
+.stat-card,.panel,.day-group,.settings,.setup-card{
+  background:rgba(145,160,180,.34);
+  border-color:rgba(255,255,255,.42);
+  box-shadow:0 12px 32px rgba(18,27,40,.18),inset 0 1px rgba(255,255,255,.38);
+  backdrop-filter:blur(20px) saturate(125%);
+  -webkit-backdrop-filter:blur(20px) saturate(125%);
+}
+.day-heading{background:rgba(125,140,160,.28)}
+.slot,.person-switch button,.hours-summary,.ghost-btn,.icon-btn,.lock-btn{
+  background:rgba(155,170,190,.38);
+  border-color:rgba(255,255,255,.48);
+}
+.slot:hover,.ghost-btn:hover,.icon-btn:hover{
+  background:rgba(175,188,205,.48);
+}
