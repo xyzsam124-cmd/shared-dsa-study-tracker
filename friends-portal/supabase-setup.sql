@@ -27,11 +27,9 @@ create table if not exists public.community_study_logs (
 create unique index if not exists community_profiles_username_lower_uidx
 on public.community_profiles (lower(username));
 
--- Keep the original Samarth/Ankita table compatible with custom C1/C2 blocks.
-alter table public.study_logs drop constraint if exists valid_slots;
-alter table public.study_logs add constraint valid_slots check (
-  slots <@ array['M1','M2','M3','E1','E2','E3','E4','C1','C2']::text[]
-);
+-- Match the username-to-login alias normalization and prevent ambiguous aliases.
+create unique index if not exists community_profiles_login_alias_uidx
+on public.community_profiles (regexp_replace(lower(username), '[^a-z0-9]', '', 'g'));
 
 alter table public.community_profiles enable row level security;
 alter table public.community_study_logs enable row level security;
@@ -59,12 +57,23 @@ to authenticated using (true);
 drop policy if exists "Users can insert own community study logs" on public.community_study_logs;
 create policy "Users can insert own community study logs"
 on public.community_study_logs for insert
-to authenticated with check (auth.uid() = user_id);
+to authenticated with check (
+  auth.uid() = user_id and exists (
+    select 1 from public.community_profiles p
+    where p.id = auth.uid() and p.username = community_study_logs.username
+  )
+);
 
 drop policy if exists "Users can update own community study logs" on public.community_study_logs;
 create policy "Users can update own community study logs"
 on public.community_study_logs for update
-to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+to authenticated using (auth.uid() = user_id)
+with check (
+  auth.uid() = user_id and exists (
+    select 1 from public.community_profiles p
+    where p.id = auth.uid() and p.username = community_study_logs.username
+  )
+);
 
 drop policy if exists "Users can delete own community study logs" on public.community_study_logs;
 create policy "Users can delete own community study logs"
