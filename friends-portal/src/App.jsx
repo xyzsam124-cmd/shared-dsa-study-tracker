@@ -28,6 +28,7 @@ function Auth({onDone}) {
     e.preventDefault(); if(!supabase) return;
     const username=norm(name);
     if(username.length<2) return setError('Enter a name with at least 2 characters.');
+    if(mode==='signup' && reserved(username)) return setError('Samarth and Ankita are reserved accounts. Ask the portal owner to set up those profiles.');
     if(password.length<8) return setError('Use a password with at least 8 characters.');
     const email=username.toLowerCase().replace(/[^a-z0-9._-]/g,'').replace(/[.]+$/,'')+'@friends.dsa.local';
     if(email.startsWith('@')) return setError('Use a name containing letters or numbers.');
