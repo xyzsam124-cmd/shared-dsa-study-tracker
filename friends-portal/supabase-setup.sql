@@ -42,12 +42,18 @@ to authenticated using (true);
 drop policy if exists "Users can create own community profile" on public.community_profiles;
 create policy "Users can create own community profile"
 on public.community_profiles for insert
-to authenticated with check (auth.uid() = id);
+to authenticated with check (
+  auth.uid() = id
+  and regexp_replace(lower(username), '[^a-z0-9]', '', 'g') not in ('samarth', 'ankita')
+);
 
 drop policy if exists "Users can update own community profile" on public.community_profiles;
 create policy "Users can update own community profile"
 on public.community_profiles for update
-to authenticated using (auth.uid() = id) with check (auth.uid() = id);
+to authenticated using (auth.uid() = id) with check (
+  auth.uid() = id
+  and regexp_replace(lower(username), '[^a-z0-9]', '', 'g') not in ('samarth', 'ankita')
+);
 
 drop policy if exists "Members can view all community study logs" on public.community_study_logs;
 create policy "Members can view all community study logs"
