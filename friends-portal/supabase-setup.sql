@@ -91,11 +91,19 @@ on public.community_study_logs (study_date desc);
 create index if not exists community_study_logs_user_idx
 on public.community_study_logs (user_id, study_date desc);
 
--- Enable live updates for the friends' study log table.
-do $$
+-- Enable live updates for both the member list and study log table.
+do $
+begin
+  alter publication supabase_realtime add table public.community_profiles;
+exception
+  when duplicate_object then null;
+  when undefined_object then null;
+end $;
+
+do $
 begin
   alter publication supabase_realtime add table public.community_study_logs;
 exception
   when duplicate_object then null;
   when undefined_object then null;
-end $$;
+end $;
