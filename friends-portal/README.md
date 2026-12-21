@@ -14,13 +14,24 @@ A separate React + Supabase community portal. It shares the original tracker's S
 1. Use the SAME Supabase project as the original portal.
 2. Open Supabase SQL Editor and run `supabase-setup.sql` in this folder.
 3. In Supabase Authentication settings, turn OFF email confirmations. This portal uses internal username aliases, not real email addresses.
-4. Create a Vercel project from this same GitHub repository, with the Root Directory set to `friends-portal`.
-5. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the same values as the original portal.
-6. Deploy.
+4. Create the Samarth and Ankita Auth users in Supabase Dashboard → Authentication → Users. Use emails `samarth@dsa-friends.com` and `ankita@dsa-friends.com`, and set passwords for them. These are login aliases, not mailboxes.
+5. In the SQL Editor, run the following to attach those Auth users to their existing display names:
+   ```sql
+   insert into public.community_profiles (id, username)
+   select id, 'Samarth' from auth.users where email = 'samarth@dsa-friends.com'
+   on conflict (id) do nothing;
+
+   insert into public.community_profiles (id, username)
+   select id, 'Ankita' from auth.users where email = 'ankita@dsa-friends.com'
+   on conflict (id) do nothing;
+   ```
+6. Create a Vercel project from this same GitHub repository, with the Root Directory set to `friends-portal`.
+7. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` using the same values as the original portal.
+8. Deploy.
 
 ## Important limitations to resolve before inviting people
-- The original portal currently uses a hardcoded Samarth/Ankita passphrase screen and the original `study_logs` table has public RLS policies. Therefore the shared Samarth/Ankita records are not protected by account-level ownership. The new portal's UI limits editing to the signed-in username, but the original public table policies are not a security boundary. A follow-up migration should move both portals to Supabase Auth and owner-based RLS before treating the records as private.
-- Reserve the usernames Samarth and Ankita for the two existing owners. Do not let other people register those names. The current app uses those names to route writes into the original shared table.
+- The original portal still uses a hardcoded Samarth/Ankita passphrase screen and its `study_logs` table has public RLS write policies. The new portal's database policies enforce ownership for friends' own community logs, but writes to the original shared table are not protected against direct API calls. A follow-up migration must move the original portal to Supabase Auth and owner-based RLS before claiming that Samarth/Ankita records are protected.
+- The usernames Samarth and Ankita are reserved in both the signup UI and database profile policies. Their Auth users must be provisioned by the owner as described above.
 - New friends use separate community rows. Their study entries are visible to everyone signed in to this portal, but not to the original portal.
 - Synthetic username aliases are not email addresses. Email confirmation must be disabled for this flow. Passwords are handled by Supabase Auth, not stored in app tables.
 - Existing historical Samarth/Ankita records remain unchanged.
