@@ -20,7 +20,7 @@ create table if not exists public.community_study_logs (
   updated_at timestamptz not null default now(),
   constraint community_at_least_one_slot check (cardinality(slots) >= 1),
   constraint community_valid_slots check (
-    slots <@ array['M1','M2','M3','E1','E2','E3','E4','C1','C2']::text[]
+    slots <@ array['M1','M2','M3','E1','E2','E3','E4']::text[]
   )
 );
 
