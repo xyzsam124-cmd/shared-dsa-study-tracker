@@ -15,7 +15,7 @@ const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate(
 const parseDate = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
 const hours = r => (r.slots||[]).reduce((n,s)=>n+(SLOT_HOURS[s]||0),0);
 const pretty = s => parseDate(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-const norm = s => s.trim().replace(/\\s+/g,' ');
+const norm = s => s.trim().replace(/\s+/g,' ');
 const reserved = name => ['samarth','ankita'].includes(name.toLowerCase());
 
 function Auth({onDone}) {
