@@ -24,6 +24,15 @@ create table if not exists public.community_study_logs (
   )
 );
 
+create unique index if not exists community_profiles_username_lower_uidx
+on public.community_profiles (lower(username));
+
+-- Keep the original Samarth/Ankita table compatible with custom C1/C2 blocks.
+alter table public.study_logs drop constraint if exists valid_slots;
+alter table public.study_logs add constraint valid_slots check (
+  slots <@ array['M1','M2','M3','E1','E2','E3','E4','C1','C2']::text[]
+);
+
 alter table public.community_profiles enable row level security;
 alter table public.community_study_logs enable row level security;
 
