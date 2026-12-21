@@ -16,7 +16,7 @@ const parseDate = s => { const [y,m,d]=s.split('-').map(Number); return new Date
 const hours = r => (r.slots||[]).reduce((n,s)=>n+(SLOT_HOURS[s]||0),0);
 const pretty = s => parseDate(s).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const norm = s => s.trim().replace(/\s+/g,' ');
-const reserved = name => ['samarth','ankita'].includes(name.toLowerCase());
+const reserved = name => ['samarth','ankita'].includes(name.toLowerCase().replace(/[^a-z0-9]/g,''));
 
 function Auth({onDone}) {
   const [mode,setMode]=useState('login');
@@ -30,7 +30,7 @@ function Auth({onDone}) {
     if(username.length<2) return setError('Enter a name with at least 2 characters.');
     if(mode==='signup' && reserved(username)) return setError('Samarth and Ankita are reserved accounts. Ask the portal owner to set up those profiles.');
     if(password.length<8) return setError('Use a password with at least 8 characters.');
-    const email=username.toLowerCase().replace(/[^a-z0-9._-]/g,'').replace(/[.]+$/,'')+'@dsa-friends.com';
+    const email=username.toLowerCase().replace(/[^a-z0-9]/g,'')+'@dsa-friends.com';
     if(email.startsWith('@')) return setError('Use a name containing letters or numbers.');
     setBusy(true); setError('');
     try {
