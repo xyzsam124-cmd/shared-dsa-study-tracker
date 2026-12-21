@@ -48,7 +48,7 @@ function Auth({onDone}) {
           throw profile.error;
         }
       }
-      onDone(user);
+      onDone(result.data.session);
     } catch(err) { setError(err.message||'Unable to continue.'); }
     finally { setBusy(false); }
   }
