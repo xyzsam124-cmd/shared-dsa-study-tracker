@@ -347,7 +347,16 @@ export default function App() {
   const [chatLoading,setChatLoading] = useState(false);
   const [chatSending,setChatSending] = useState(false);
   const [chatError,setChatError] = useState('');
+  const [chatOpen,setChatOpen] = useState(false);
+  const [lastReadAt,setLastReadAt] = useState(()=>localStorage.getItem(`dsa_chat_last_read_${sessionStorage.getItem('dsa_tracker_unlocked') || 'Samarth'}`) || '');
   const otherPerson = loginPerson === 'Samarth' ? 'Ankita' : 'Samarth';
+  const unreadMessages = messages.filter(message => message.sender !== loginPerson && (!lastReadAt || new Date(message.created_at).getTime() > new Date(lastReadAt).getTime()));
+  function openChat() {
+    setChatOpen(true);
+    const readTime = new Date().toISOString();
+    localStorage.setItem(`dsa_chat_last_read_${loginPerson}`, readTime);
+    setLastReadAt(readTime);
+  }
 
   async function loadRows() {
     if (!supabase) { setLoading(false); return; }
@@ -384,6 +393,16 @@ export default function App() {
     setChatSending(false);
   }
   useEffect(()=>{ if (unlocked) loadMessages(); },[unlocked,loginPerson]);
+  useEffect(()=>{ setLastReadAt(localStorage.getItem(`dsa_chat_last_read_${loginPerson}`) || ''); setChatOpen(false); },[loginPerson]);
+  useEffect(()=>{
+    if (!chatOpen || !messages.length) return;
+    const latestIncoming = messages.filter(message=>message.sender!==loginPerson).reduce((latest,message)=>!latest || new Date(message.created_at)>new Date(latest)?message.created_at:latest,'');
+    if (latestIncoming && new Date(latestIncoming)>new Date(lastReadAt || 0)) {
+      const readTime = new Date().toISOString();
+      localStorage.setItem(`dsa_chat_last_read_${loginPerson}`,readTime);
+      setLastReadAt(readTime);
+    }
+  },[chatOpen,messages,loginPerson]);
   useEffect(()=>{ loadRows(); },[]);
   useEffect(()=>{
     if (!supabase) return;
@@ -473,36 +492,45 @@ export default function App() {
       </div>
     </section>
 
-    <section className="section-head chat-heading">
-      <div><div className="eyebrow">YOUR CONVERSATION</div><h3><MessageCircle size={19}/> Direct messages with {otherPerson}</h3><p>Chat and exchange code snippets without leaving your tracker.</p></div>
-    </section>
-    <section className="panel chat-panel">
-      <div className="chat-thread" aria-live="polite">
-        {chatLoading ? <div className="empty-state">Loading conversation…</div> :
-          messages.length === 0 ? <div className="empty-state"><MessageCircle size={24}/><strong>No messages yet</strong><span>Start your conversation with {otherPerson}.</span></div> :
-          messages.map(message=><article className={`chat-message ${message.sender===loginPerson?'mine':'theirs'}`} key={message.id}>
-            <div className="chat-message-meta"><strong>{message.sender}</strong><time>{new Date(message.created_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</time></div>
-            {message.message_type==='code' ? <div className="code-message">
-              <div className="code-message-head"><span><Code2 size={14}/> {message.code_language || 'Code'}</span><button type="button" className="icon-btn" title="Copy code" onClick={()=>navigator.clipboard?.writeText(message.body)}><Copy size={14}/></button></div>
-              <pre><code>{message.body}</code></pre>
-            </div> : <p className="chat-message-body">{message.body}</p>}
-          </article>)
-        }
-      </div>
-      {chatError && <div className="alert error compact">{chatError}</div>}
-      <form className="chat-composer" onSubmit={sendMessage}>
-        <div className="chat-composer-tools">
-          <button type="button" className={`ghost-btn ${codeMode?'active-tool':''}`} onClick={()=>setCodeMode(value=>!value)}><Code2 size={15}/>{codeMode?'Code message':'Add code'}</button>
-          {codeMode && <label className="language-select">Language
-            <select value={codeLanguage} onChange={e=>setCodeLanguage(e.target.value)}>
-              <option>Python</option><option>C++</option><option>Java</option><option>JavaScript</option><option>C</option><option>SQL</option><option>Other</option>
-            </select>
-          </label>}
+    <div className="chat-section-wrap">
+      <section className="section-head chat-heading">
+        <div><div className="eyebrow">YOUR CONVERSATION</div><h3><MessageCircle size={19}/> Direct messages</h3><p>Open a conversation or exchange code snippets.</p></div>
+      </section>
+      <button type="button" className="chat-contact" onClick={openChat} aria-expanded={chatOpen}>
+        <span className={`chat-contact-avatar ${otherPerson==='Ankita'?'ankita':'samarth'}`}>{otherPerson[0]}</span>
+        <span className="chat-contact-details"><strong>{otherPerson}</strong><small>{chatOpen?'Conversation open':'Open conversation'}</small></span>
+        {unreadMessages.length>0 && <span className="chat-unread-dot" aria-label={`${unreadMessages.length} unread messages`} title={`${unreadMessages.length} unread messages`}/>}
+        <span className="chat-contact-arrow">{chatOpen?'Open':'View chat'} <ArrowUpRight size={14}/></span>
+      </button>
+      {chatOpen && <section className="panel chat-panel">
+        <div className="chat-panel-top"><strong>Chat with {otherPerson}</strong><button type="button" className="ghost-btn" onClick={()=>setChatOpen(false)}><X size={14}/> Close</button></div>
+        <div className="chat-thread" aria-live="polite">
+          {chatLoading ? <div className="empty-state">Loading conversation…</div> :
+            messages.length === 0 ? <div className="empty-state"><MessageCircle size={24}/><strong>No messages yet</strong><span>Start your conversation with {otherPerson}.</span></div> :
+            messages.map(message=><article className={`chat-message ${message.sender===loginPerson?'mine':'theirs'}`} key={message.id}>
+              <div className="chat-message-meta"><strong>{message.sender}</strong><time>{new Date(message.created_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</time></div>
+              {message.message_type==='code' ? <div className="code-message">
+                <div className="code-message-head"><span><Code2 size={14}/> {message.code_language || 'Code'}</span><button type="button" className="icon-btn" title="Copy code" onClick={()=>navigator.clipboard?.writeText(message.body)}><Copy size={14}/></button></div>
+                <pre><code>{message.body}</code></pre>
+              </div> : <p className="chat-message-body">{message.body}</p>}
+            </article>)
+          }
         </div>
-        <textarea className={codeMode?'chat-input code-input':'chat-input'} rows={codeMode?9:3} value={messageDraft} onChange={e=>setMessageDraft(e.target.value)} placeholder={codeMode?'Write or paste your code here…':'Write a message…'} />
-        <div className="chat-send-row"><span>{codeMode?'Code is sent as text; no execution takes place.':'Messages are shared with '+otherPerson+'.'}</span><button className="primary-btn" type="submit" disabled={!messageDraft.trim()||chatSending}><Send size={15}/>{chatSending?'Sending…':'Send'}</button></div>
-      </form>
-    </section>
+        {chatError && <div className="alert error compact">{chatError}</div>}
+        <form className="chat-composer" onSubmit={sendMessage}>
+          <div className="chat-composer-tools">
+            <button type="button" className={`ghost-btn ${codeMode?'active-tool':''}`} onClick={()=>setCodeMode(value=>!value)}><Code2 size={15}/>{codeMode?'Code message':'Add code'}</button>
+            {codeMode && <label className="language-select">Language
+              <select value={codeLanguage} onChange={e=>setCodeLanguage(e.target.value)}>
+                <option>Python</option><option>C++</option><option>Java</option><option>JavaScript</option><option>C</option><option>SQL</option><option>Other</option>
+              </select>
+            </label>}
+          </div>
+          <textarea className={codeMode?'chat-input code-input':'chat-input'} rows={codeMode?9:3} value={messageDraft} onChange={e=>setMessageDraft(e.target.value)} placeholder={codeMode?'Write or paste your code here…':'Write a message…'} />
+          <div className="chat-send-row"><span>{codeMode?'Code is sent as text; no execution takes place.':'Messages are shared with '+otherPerson+'.'}</span><button className="primary-btn" type="submit" disabled={!messageDraft.trim()||chatSending}><Send size={15}/>{chatSending?'Sending…':'Send'}</button></div>
+        </form>
+      </section>}
+    </div>
 
     <section className="section-head log-heading"><div><div className="eyebrow">DAILY CHECK-IN</div><h3>{editing?'Edit your entry':'Log a study session'}</h3><p>Each selected slot counts for the hours shown.</p></div></section>
     <form className="panel form-panel" onSubmit={saveEntry}>
