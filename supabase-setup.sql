@@ -47,3 +47,39 @@ using (true);
 
 create index if not exists study_logs_study_date_idx
 on public.study_logs (study_date desc);
+
+
+-- Direct messages between the two tracker profiles.
+-- Like study_logs above, these policies are public to the anon client because
+-- the current app uses a frontend passphrase rather than Supabase Auth.
+-- Do not use this table for sensitive/private information.
+create table if not exists public.dsa_messages (
+  id uuid primary key default gen_random_uuid(),
+  sender text not null check (sender in ('Samarth', 'Ankita')),
+  recipient text not null check (recipient in ('Samarth', 'Ankita')),
+  body text not null check (length(trim(body)) > 0),
+  message_type text not null default 'text' check (message_type in ('text', 'code')),
+  code_language text,
+  created_at timestamptz not null default now(),
+  constraint different_message_participants check (sender <> recipient)
+);
+
+alter table public.dsa_messages enable row level security;
+
+drop policy if exists "Public can read DSA messages" on public.dsa_messages;
+create policy "Public can read DSA messages"
+on public.dsa_messages for select to anon, authenticated using (true);
+
+drop policy if exists "Public can send DSA messages" on public.dsa_messages;
+create policy "Public can send DSA messages"
+on public.dsa_messages for insert to anon, authenticated with check (true);
+
+create index if not exists dsa_messages_created_at_idx
+on public.dsa_messages (created_at asc);
+
+alter table public.dsa_messages replica identity full;
+do $$
+begin
+  alter publication supabase_realtime add table public.dsa_messages;
+exception when duplicate_object then null;
+end $$;
