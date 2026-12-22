@@ -312,3 +312,19 @@ body :where(.muted,.intro p,.section-head p,.week-hours span,.stat-grid span,.en
 .chat-send-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .chat-send-row>span{font-size:10px;color:#566271}
 @media(max-width:600px){.chat-message{max-width:94%}.chat-send-row{align-items:flex-start;flex-direction:column}.chat-send-row .primary-btn{align-self:flex-end}}
+
+
+/* Compact direct-message contact and half-width conversation */
+.chat-section-wrap{width:50%;max-width:760px;min-width:0}
+.chat-contact{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:13px 15px;border:1px solid rgba(255,255,255,.55);border-radius:13px;background:rgba(165,178,195,.34);box-shadow:0 10px 25px rgba(18,27,40,.13),inset 0 1px rgba(255,255,255,.38);backdrop-filter:blur(18px) saturate(125%);-webkit-backdrop-filter:blur(18px) saturate(125%);color:#26313e;cursor:pointer}
+.chat-contact:hover{background:rgba(185,198,214,.45);border-color:rgba(232,111,122,.42)}
+.chat-contact-avatar{width:39px;height:39px;display:grid;place-items:center;flex:0 0 auto;border-radius:50%;font-weight:800;color:white;background:#5A708C}
+.chat-contact-avatar.samarth{background:#6B9071}
+.chat-contact-details{display:grid;gap:3px;min-width:0}
+.chat-contact-details strong{font-size:13px}
+.chat-contact-details small{font-size:10px;color:#566271}
+.chat-contact-arrow{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;color:#566271}
+.chat-unread-dot{width:10px;height:10px;flex:0 0 auto;border-radius:50%;background:#e53945;box-shadow:0 0 0 3px rgba(229,57,69,.15)}
+.chat-panel{margin-top:12px}
+.chat-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:760px){.chat-section-wrap{width:100%;max-width:none}}
