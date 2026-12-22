@@ -330,4 +330,4 @@ body :where(.muted,.intro p,.section-head p,.week-hours span,.stat-grid span,.en
 @media(max-width:760px){.chat-section-wrap{width:100%;max-width:none}}
 
 /* Keep the streak emoji in the original icon slot and scale */
-.stat-grid .streak-emoji{display:inline-block;width:14px;height:14px;font-size:14px;line-height:14px;grid-column:1;grid-row:1;}
+.stat-grid .streak-emoji{display:inline-block;width:17px;height:14px;font-size:14px;line-height:14px;text-align:center;grid-column:1;grid-row:1;}
