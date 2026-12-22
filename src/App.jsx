@@ -260,7 +260,7 @@ function StatCard({name,stats,accent}) {
     <div className="stat-grid">
       <div><Clock3/><strong>{stats.all}h</strong><span>All time</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
-      <div><Flame/><strong>{stats.streak}</strong><span>Current streak</span></div>
+      <div><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
     </div>
   </section>;
 }
