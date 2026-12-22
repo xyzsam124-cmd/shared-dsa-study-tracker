@@ -4,7 +4,8 @@ import { jsPDF } from 'jspdf';
 import {
   Activity, CalendarDays, Clock3, Flame, Pencil, Plus, Trash2,
   BookOpen, ChevronDown, ChevronUp, RefreshCw, AlertTriangle,
-  Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole
+  Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole,
+  MessageCircle, Send, Code2, Copy
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -339,6 +340,14 @@ export default function App() {
   const [editing,setEditing] = useState(null);
   const [showSettings,setShowSettings] = useState(false);
   const [saving,setSaving] = useState(false);
+  const [messages,setMessages] = useState([]);
+  const [messageDraft,setMessageDraft] = useState('');
+  const [codeMode,setCodeMode] = useState(false);
+  const [codeLanguage,setCodeLanguage] = useState('Python');
+  const [chatLoading,setChatLoading] = useState(false);
+  const [chatSending,setChatSending] = useState(false);
+  const [chatError,setChatError] = useState('');
+  const otherPerson = loginPerson === 'Samarth' ? 'Ankita' : 'Samarth';
 
   async function loadRows() {
     if (!supabase) { setLoading(false); return; }
@@ -347,6 +356,34 @@ export default function App() {
     if (error) setError(error.message); else { setRows(data || []); setError(''); }
     setLoading(false);
   }
+  async function loadMessages() {
+    if (!supabase || !loginPerson) return;
+    setChatLoading(true);
+    const {data,error} = await supabase.from('dsa_messages').select('*')
+      .or(`and(sender.eq.${loginPerson},recipient.eq.${otherPerson}),and(sender.eq.${otherPerson},recipient.eq.${loginPerson})`)
+      .order('created_at',{ascending:true});
+    if (error) setChatError('Chat is not available yet. Check that the messaging SQL setup has been run.');
+    else { setMessages(data || []); setChatError(''); }
+    setChatLoading(false);
+  }
+  async function sendMessage(e) {
+    e.preventDefault();
+    const body = messageDraft.trim();
+    if (!supabase || !body || chatSending) return;
+    setChatSending(true);
+    setChatError('');
+    const {error} = await supabase.from('dsa_messages').insert({
+      sender: loginPerson,
+      recipient: otherPerson,
+      body,
+      message_type: codeMode ? 'code' : 'text',
+      code_language: codeMode ? codeLanguage : null
+    });
+    if (error) setChatError('Message could not be sent. Make sure the messaging SQL setup has been run.');
+    else { setMessageDraft(''); await loadMessages(); }
+    setChatSending(false);
+  }
+  useEffect(()=>{ if (unlocked) loadMessages(); },[unlocked,loginPerson]);
   useEffect(()=>{ loadRows(); },[]);
   useEffect(()=>{
     if (!supabase) return;
@@ -355,6 +392,13 @@ export default function App() {
       .subscribe();
     return ()=>{ supabase.removeChannel(channel); };
   },[]);
+  useEffect(()=>{
+    if (!supabase || !unlocked) return;
+    const channel = supabase.channel('dsa-messages-live')
+      .on('postgres_changes',{event:'*',schema:'public',table:'dsa_messages'},()=>loadMessages())
+      .subscribe();
+    return ()=>{ supabase.removeChannel(channel); };
+  },[unlocked,loginPerson]);
   const chosenTopic = customTopic.trim() || topic.trim();
   const conflict = overlapMessage(slots);
   const stats = useMemo(()=>Object.fromEntries(PEOPLE.map(p=>[p,getStats(rows,p,today)])),[rows,today]);
@@ -427,6 +471,37 @@ export default function App() {
         <div className="panel-title"><div><div className="eyebrow">LAST 14 DAYS</div><h3>Study consistency</h3></div><span className="chart-tag">Hours / day</span></div>
         <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#6B9071" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#5A708C" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
+    </section>
+
+    <section className="section-head chat-heading">
+      <div><div className="eyebrow">YOUR CONVERSATION</div><h3><MessageCircle size={19}/> Direct messages with {otherPerson}</h3><p>Chat and exchange code snippets without leaving your tracker.</p></div>
+    </section>
+    <section className="panel chat-panel">
+      <div className="chat-thread" aria-live="polite">
+        {chatLoading ? <div className="empty-state">Loading conversation…</div> :
+          messages.length === 0 ? <div className="empty-state"><MessageCircle size={24}/><strong>No messages yet</strong><span>Start your conversation with {otherPerson}.</span></div> :
+          messages.map(message=><article className={`chat-message ${message.sender===loginPerson?'mine':'theirs'}`} key={message.id}>
+            <div className="chat-message-meta"><strong>{message.sender}</strong><time>{new Date(message.created_at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</time></div>
+            {message.message_type==='code' ? <div className="code-message">
+              <div className="code-message-head"><span><Code2 size={14}/> {message.code_language || 'Code'}</span><button type="button" className="icon-btn" title="Copy code" onClick={()=>navigator.clipboard?.writeText(message.body)}><Copy size={14}/></button></div>
+              <pre><code>{message.body}</code></pre>
+            </div> : <p className="chat-message-body">{message.body}</p>}
+          </article>)
+        }
+      </div>
+      {chatError && <div className="alert error compact">{chatError}</div>}
+      <form className="chat-composer" onSubmit={sendMessage}>
+        <div className="chat-composer-tools">
+          <button type="button" className={`ghost-btn ${codeMode?'active-tool':''}`} onClick={()=>setCodeMode(value=>!value)}><Code2 size={15}/>{codeMode?'Code message':'Add code'}</button>
+          {codeMode && <label className="language-select">Language
+            <select value={codeLanguage} onChange={e=>setCodeLanguage(e.target.value)}>
+              <option>Python</option><option>C++</option><option>Java</option><option>JavaScript</option><option>C</option><option>SQL</option><option>Other</option>
+            </select>
+          </label>}
+        </div>
+        <textarea className={codeMode?'chat-input code-input':'chat-input'} rows={codeMode?9:3} value={messageDraft} onChange={e=>setMessageDraft(e.target.value)} placeholder={codeMode?'Write or paste your code here…':'Write a message…'} />
+        <div className="chat-send-row"><span>{codeMode?'Code is sent as text; no execution takes place.':'Messages are shared with '+otherPerson+'.'}</span><button className="primary-btn" type="submit" disabled={!messageDraft.trim()||chatSending}><Send size={15}/>{chatSending?'Sending…':'Send'}</button></div>
+      </form>
     </section>
 
     <section className="section-head log-heading"><div><div className="eyebrow">DAILY CHECK-IN</div><h3>{editing?'Edit your entry':'Log a study session'}</h3><p>Each selected slot counts for the hours shown.</p></div></section>
