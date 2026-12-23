@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import chicagoWallpaper from './ny wallpaper.jpg';
+import nightCityWallpaper from './triston-dunn-rfj_wOYQkus-unsplash.jpg';
 import { createClient } from '@supabase/supabase-js';
 import { jsPDF } from 'jspdf';
 import {
@@ -306,11 +308,12 @@ export default function App() {
   const [quoteIndex,setQuoteIndex] = useState(0);
   const [wallpaper,setWallpaper] = useState(()=>localStorage.getItem('dsa_tracker_wallpaper') === 'triston' ? 'triston' : 'chicago');
   useEffect(()=>{
-    const image = wallpaper === 'triston' ? "url('./triston-dunn-rfj_wOYQkus-unsplash.jpg')" : "url('./ny%20wallpaper.jpg')";
-    document.documentElement.style.setProperty('--tracker-wallpaper',image);
+    const selectedImage = wallpaper === 'triston' ? nightCityWallpaper : chicagoWallpaper;
+    const nextImage = wallpaper === 'triston' ? chicagoWallpaper : nightCityWallpaper;
+    document.documentElement.style.setProperty('--tracker-wallpaper',`url("${selectedImage}")`);
     localStorage.setItem('dsa_tracker_wallpaper',wallpaper);
     const preload = new window.Image();
-    preload.src = wallpaper === 'triston' ? './ny%20wallpaper.jpg' : './triston-dunn-rfj_wOYQkus-unsplash.jpg';
+    preload.src = nextImage;
   },[wallpaper]);
   function toggleWallpaper(){setWallpaper(current=>current==='chicago'?'triston':'chicago');}
   useEffect(()=>{
