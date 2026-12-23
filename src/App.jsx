@@ -484,7 +484,6 @@ export default function App() {
     <section className="weekly-target panel">
       <div className="weekly-target-heading">
         <div><div className="eyebrow">WEEKLY GOAL</div><h3>16-hour target</h3></div>
-        <span className="chart-tag">This week</span>
       </div>
       {PEOPLE.map(person=>{
         const completed=stats[person].week;
@@ -501,11 +500,11 @@ export default function App() {
     <section className="charts-grid">
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">THIS WEEK</div><h3>Daily study hours</h3></div><span className="chart-tag">Mon – Sun</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekChart} barGap={5} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#6B9071" radius={[4,4,0,0]}/><Bar dataKey="Ankita" fill="#5A708C" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div>
+        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekChart} barGap={5} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C99A4E" radius={[4,4,0,0]}/><Bar dataKey="Ankita" fill="#8DA9C4" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">LAST 14 DAYS</div><h3>Study consistency</h3></div><span className="chart-tag">Hours / day</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#6B9071" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#5A708C" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
+        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C99A4E" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#8DA9C4" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
     </section>
 
