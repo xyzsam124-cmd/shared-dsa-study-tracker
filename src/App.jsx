@@ -469,7 +469,6 @@ export default function App() {
 
     <section className="intro">
       <div><div className="eyebrow">CONSISTENCY OVER INTENSITY</div><h2>Your progress, <em>in hours.</em></h2><p className="rotating-quote" key={quoteIndex} aria-live="polite">{DSA_QUOTES[quoteIndex]}</p></div>
-      <div className="intro-icon"><BookOpen size={30}/></div>
     </section>
 
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
