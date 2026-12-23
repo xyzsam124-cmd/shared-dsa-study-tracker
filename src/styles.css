@@ -553,3 +553,18 @@ body{background-image:var(--tracker-wallpaper,url('./ny%20wallpaper.jpg'))}
 .wallpaper-toggle:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24)}
 .wallpaper-toggle svg{color:#E0917B}
 @media(max-width:520px){.wallpaper-toggle{padding:7px 8px;font-size:10px;gap:4px}.topbar-actions{gap:5px}}
+
+
+/* Hide browser scrollbars while preserving normal scrolling */
+html,body{
+  scrollbar-width:none!important;
+  -ms-overflow-style:none!important;
+  overflow-x:clip;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar{
+  width:0!important;
+  height:0!important;
+  display:none!important;
+}
