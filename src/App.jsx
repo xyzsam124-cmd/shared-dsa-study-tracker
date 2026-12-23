@@ -481,6 +481,23 @@ export default function App() {
       <StatCard name="Ankita" stats={stats.Ankita} accent="ankita"/>
     </div>
 
+    <section className="weekly-target panel">
+      <div className="weekly-target-heading">
+        <div><div className="eyebrow">WEEKLY GOAL</div><h3>16-hour target</h3></div>
+        <span className="chart-tag">This week</span>
+      </div>
+      {PEOPLE.map(person=>{
+        const completed=stats[person].week;
+        const percent=Math.round(completed/16*100);
+        return <div className="target-person" key={person}>
+          <div className="target-person-meta"><strong>{person}</strong><span>{completed} / 16 hrs <b>{percent}%</b></span></div>
+          <div className="target-track" role="progressbar" aria-label={person+' weekly target'} aria-valuemin={0} aria-valuemax={16} aria-valuenow={Math.min(completed,16)}>
+            <div className={'target-fill '+(person==='Ankita'?'ankita':'samarth')} style={{width:Math.min(percent,100)+'%'}}/>
+          </div>
+        </div>;
+      })}
+    </section>
+
     <section className="charts-grid">
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">THIS WEEK</div><h3>Daily study hours</h3></div><span className="chart-tag">Mon – Sun</span></div>
