@@ -5,7 +5,7 @@ import {
   Activity, CalendarDays, Clock3, Flame, Pencil, Plus, Trash2,
   BookOpen, ChevronDown, ChevronUp, RefreshCw, AlertTriangle,
   Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole,
-  MessageCircle, Send, Code2, Copy
+  MessageCircle, Send, Code2, Copy, Image as ImageIcon
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -304,6 +304,15 @@ function LoginScreen({ onUnlock }) {
 
 export default function App() {
   const [quoteIndex,setQuoteIndex] = useState(0);
+  const [wallpaper,setWallpaper] = useState(()=>localStorage.getItem('dsa_tracker_wallpaper') === 'triston' ? 'triston' : 'chicago');
+  useEffect(()=>{
+    const image = wallpaper === 'triston' ? "url('./triston-dunn-rfj_wOYQkus-unsplash.jpg')" : "url('./ny%20wallpaper.jpg')";
+    document.documentElement.style.setProperty('--tracker-wallpaper',image);
+    localStorage.setItem('dsa_tracker_wallpaper',wallpaper);
+    const preload = new window.Image();
+    preload.src = wallpaper === 'triston' ? './ny%20wallpaper.jpg' : './triston-dunn-rfj_wOYQkus-unsplash.jpg';
+  },[wallpaper]);
+  function toggleWallpaper(){setWallpaper(current=>current==='chicago'?'triston':'chicago');}
   useEffect(()=>{
     const timer=setInterval(()=>setQuoteIndex(index=>(index+1)%DSA_QUOTES.length),5000);
     return ()=>clearInterval(timer);
@@ -464,7 +473,7 @@ export default function App() {
   return <main className="page">
     <header className="topbar">
       <div className="brand"><div className="brand-mark"><Activity/></div><div><div className="eyebrow">SAMARTH × ANKITA</div><h1>DSA Study Tracker</h1></div></div>
-      <div className="topbar-actions"><div className="live-pill"><span/> Shared workspace</div><button className="lock-btn" onClick={lockDashboard}><LockKeyhole size={14}/> Lock</button></div>
+      <div className="topbar-actions"><div className="live-pill"><span/> Shared workspace</div><button className="wallpaper-toggle" onClick={toggleWallpaper} title="Switch wallpaper" aria-label="Switch wallpaper"><ImageIcon size={14}/><span>{wallpaper === 'chicago' ? 'Chicago' : 'Night city'}</span></button><button className="lock-btn" onClick={lockDashboard}><LockKeyhole size={14}/> Lock</button></div>
     </header>
 
     <section className="intro">
