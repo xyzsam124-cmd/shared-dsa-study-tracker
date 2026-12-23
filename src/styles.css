@@ -539,3 +539,17 @@ footer{border-top-color:rgba(255,255,255,.16)}
   box-shadow:none!important;
   border-bottom:0!important;
 }
+
+
+/* User-selectable wallpaper switch */
+body{background-image:var(--tracker-wallpaper,url('./ny%20wallpaper.jpg'))}
+.wallpaper-toggle{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ padding:8px 10px;border-radius:30px;border:1px solid rgba(255,255,255,.16);
+ background:rgba(255,255,255,.08);color:#F5F5F7;font:600 11px 'DM Sans';
+ cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ transition:background .2s ease,border-color .2s ease;
+}
+.wallpaper-toggle:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24)}
+.wallpaper-toggle svg{color:#E0917B}
+@media(max-width:520px){.wallpaper-toggle{padding:7px 8px;font-size:10px;gap:4px}.topbar-actions{gap:5px}}
