@@ -1,8 +1,9 @@
-
 name: Deploy DSA Tracker
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -27,24 +28,39 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
+      - name: Install original portal dependencies
         run: npm install
 
-      - name: Build
+      - name: Build original portal
         run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
 
+      - name: Install friends portal dependencies
+        run: npm install --prefix friends-portal
+
+      - name: Build friends portal
+        run: npm run build --prefix friends-portal
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Place friends portal beside original site
+        run: |
+          mkdir -p dist/friends-portal
+          cp -R friends-portal/dist/. dist/friends-portal/
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload artifact
+      - name: Upload combined Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
