@@ -500,7 +500,7 @@ export default function App() {
     </section>
 
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
-    {notice && <div className="alert success"><Check size={17}/>{notice}<button className="icon-btn" onClick={()=>setNotice('')}><X size={15}/></button></div>}
+    {notice && <div className="session-toast" role="status" aria-live="polite"><span className="session-toast-icon"><Check size={16}/></span><span className="session-toast-message">{notice}</span><button className="session-toast-close" aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={15}/></button></div>}
 
     <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
