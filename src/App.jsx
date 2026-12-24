@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import chicagoWallpaper from './ny wallpaper.jpg';
 import nightCityWallpaper from './triston-dunn-rfj_wOYQkus-unsplash.jpg';
-import photoWallpaper from './IMG_9504.JPG.jpeg';
 import { createClient } from '@supabase/supabase-js';
 import { jsPDF } from 'jspdf';
 import {
@@ -307,11 +306,11 @@ function LoginScreen({ onUnlock }) {
 
 export default function App() {
   const [quoteIndex,setQuoteIndex] = useState(0);
-  const [wallpaper,setWallpaper] = useState(()=>['triston','photo'].includes(localStorage.getItem('dsa_tracker_wallpaper')) ? localStorage.getItem('dsa_tracker_wallpaper') : 'chicago');
+  const [wallpaper,setWallpaper] = useState(()=>localStorage.getItem('dsa_tracker_wallpaper') === 'triston' ? 'triston' : 'chicago');
   const [wallpaperReady,setWallpaperReady] = useState(false);
   useEffect(()=>{
-    const wallpapers = [chicagoWallpaper,nightCityWallpaper,photoWallpaper];
-    const wallpaperIds = ['chicago','triston','photo'];
+    const wallpapers = [chicagoWallpaper,nightCityWallpaper];
+    const wallpaperIds = ['chicago','triston'];
     const selectedIndex = wallpaperIds.indexOf(wallpaper);
     const selectedImage = wallpapers[selectedIndex < 0 ? 0 : selectedIndex];
     const nextImage = wallpapers[((selectedIndex < 0 ? 0 : selectedIndex) + 1) % wallpapers.length];
@@ -332,7 +331,7 @@ export default function App() {
     },600);
     return ()=>{window.cancelAnimationFrame(frame);window.clearTimeout(timer);document.body.classList.remove('wallpaper-crossfading');};
   },[wallpaper,wallpaperReady]);
-  function toggleWallpaper(){setWallpaper(current=>current==='chicago'?'triston':current==='triston'?'photo':'chicago');}
+  function toggleWallpaper(){setWallpaper(current=>current==='chicago'?'triston':'chicago');}
   useEffect(()=>{
     const timer=setInterval(()=>setQuoteIndex(index=>(index+1)%DSA_QUOTES.length),5000);
     return ()=>clearInterval(timer);
@@ -493,7 +492,7 @@ export default function App() {
   return <main className="page">
     <header className="topbar">
       <div className="brand"><div className="brand-mark"><Activity/></div><div><div className="eyebrow">SAMARTH × ANKITA</div><h1>DSA Study Tracker</h1></div></div>
-      <div className="topbar-actions"><button className="wallpaper-toggle" onClick={toggleWallpaper} title="Switch wallpaper" aria-label="Switch wallpaper"><ImageIcon size={14}/><span>{wallpaper === 'chicago' ? 'Chicago' : wallpaper === 'triston' ? 'Night city' : 'Photo'}</span></button><button className="lock-btn" onClick={lockDashboard}><LockKeyhole size={14}/> Lock</button></div>
+      <div className="topbar-actions"><button className="wallpaper-toggle" onClick={toggleWallpaper} title="Switch wallpaper" aria-label="Switch wallpaper"><ImageIcon size={14}/><span>{wallpaper === 'chicago' ? 'Chicago' : 'Night city'}</span></button><button className="lock-btn" onClick={lockDashboard}><LockKeyhole size={14}/> Lock</button></div>
     </header>
 
     <section className="intro">
