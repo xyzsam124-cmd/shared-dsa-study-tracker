@@ -568,3 +568,34 @@ body::-webkit-scrollbar,
   height:0!important;
   display:none!important;
 }
+
+
+/* Low-cost wallpaper crossfade: a single preloaded overlay, no slideshow polling */
+body{
+  background-image:var(--tracker-base-wallpaper,url('./ny%20wallpaper.jpg'));
+  transition:background-color .2s ease;
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:0;
+  background-image:var(--wallpaper-next);
+  background-size:cover;
+  background-position:center 52%;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  transition:opacity .6s ease;
+  will-change:opacity;
+}
+body::before{z-index:1}
+body.wallpaper-crossfading::after{opacity:1}
+.page{z-index:2}
+@media(prefers-reduced-motion:reduce){
+  body::after{transition:none}
+}
+@media(max-width:760px){
+  body::after{background-attachment:scroll}
+}
