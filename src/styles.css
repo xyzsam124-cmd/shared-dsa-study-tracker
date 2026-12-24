@@ -599,3 +599,13 @@ body.wallpaper-crossfading::after{opacity:1}
 @media(max-width:760px){
   body::after{background-attachment:scroll}
 }
+
+
+/* Recharts passive hover band: translucent smoked glass instead of opaque grey */
+.chart-wrap .recharts-tooltip-cursor{
+  fill:rgba(14,14,16,.16)!important;
+  stroke:rgba(255,255,255,.16);
+  stroke-width:1px;
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
