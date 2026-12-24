@@ -609,3 +609,33 @@ body.wallpaper-crossfading::after{opacity:1}
   backdrop-filter:blur(10px);
   -webkit-backdrop-filter:blur(10px);
 }
+
+
+/* Session confirmation toast — match the dashboard's dark frosted-glass theme */
+.session-toast{
+  position:fixed;top:22px;left:50%;transform:translateX(-50%);z-index:20;
+  width:min(560px,calc(100vw - 36px));min-height:54px;
+  display:flex;align-items:center;gap:11px;padding:12px 15px;
+  border:1px solid rgba(255,255,255,.22);border-radius:12px;
+  background:rgba(25,31,40,.76);color:#F5F6F8;
+  box-shadow:0 14px 38px rgba(8,12,18,.30),inset 0 1px rgba(255,255,255,.10);
+  backdrop-filter:blur(22px) saturate(135%);-webkit-backdrop-filter:blur(22px) saturate(135%);
+  font:500 12px 'DM Sans',sans-serif;animation:sessionToastIn .22s ease-out both;
+}
+.session-toast-icon{
+  width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:50%;
+  color:#A8C6AE;background:rgba(107,144,113,.18);border:1px solid rgba(168,198,174,.24);
+}
+.session-toast-message{flex:1;min-width:0;line-height:1.45}
+.session-toast-close{
+  width:27px;height:27px;flex:none;display:grid;place-items:center;
+  border:1px solid transparent;border-radius:7px;background:transparent;
+  color:rgba(245,246,248,.68);cursor:pointer;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.session-toast-close:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.12);color:#fff}
+@keyframes sessionToastIn{
+  from{opacity:0;transform:translate(-50%,-7px)}
+  to{opacity:1;transform:translate(-50%,0)}
+}
+@media(prefers-reduced-motion:reduce){.session-toast{animation:none}}
