@@ -553,6 +553,21 @@ export default function App() {
       </div>
     </section>
 
+    <section className="practice-arena-section">
+      <div className="practice-arena-main">
+        <div className="practice-arena-icon"><Code2 size={25}/></div>
+        <div className="practice-arena-copy">
+          <div className="eyebrow">DSA PRACTICE</div>
+          <h3>Practice Arena</h3>
+          <p>Pick a topic, choose your difficulty, and work through problems at your own pace.</p>
+          <div className="practice-topic-chips">
+            <span>Arrays</span><span>Strings</span><span>Linked Lists</span><span>Binary Search</span><span>Trees</span>
+          </div>
+        </div>
+      </div>
+      <div className="practice-arena-status"><span className="practice-status-dot"/> Coming soon</div>
+    </section>
+
     <div className="chat-section-wrap">
       <section className="section-head chat-heading">
         <div><div className="eyebrow">YOUR CONVERSATION</div><h3><MessageCircle size={19}/> Direct messages</h3><p>Open a conversation or exchange code snippets.</p></div>
