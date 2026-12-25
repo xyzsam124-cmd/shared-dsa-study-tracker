@@ -696,7 +696,6 @@ export default function App() {
   const isPracticeSolved = (number,profile) => practiceSolved.some(item=>item.problem_number===number && item.person===profile);
   const practiceSamarthCount = practiceSolved.filter(item=>item.person==='Samarth').length;
   const practiceAnkitaCount = practiceSolved.filter(item=>item.person==='Ankita').length;
-  const practiceTotalSolves = PRACTICE_PROBLEMS.length * 2;
   async function togglePracticeSolved(problem) {
     if (!supabase || !loginPerson || practiceSaving!==null) return;
     setPracticeSaving(problem.number);
@@ -876,15 +875,27 @@ export default function App() {
       {practiceOpen && <div className="practice-arena-browser">
         <div className="practice-progress">
           <div className="practice-progress-heading">
-            <div><div className="eyebrow">SHARED PROGRESS</div><strong>Questions solved</strong></div>
-            <span>{practiceSolved.length} / {practiceTotalSolves} solves</span>
+            <div><div className="eyebrow">INDIVIDUAL PROGRESS</div><strong>Questions solved</strong></div>
           </div>
-          <div className="target-track practice-progress-track" role="progressbar" aria-label="Combined solved questions" aria-valuemin={0} aria-valuemax={practiceTotalSolves} aria-valuenow={practiceSolved.length}>
-            <div className="target-fill practice-combined-fill" style={{width:(practiceTotalSolves ? Math.min(100,practiceSolved.length/practiceTotalSolves*100) : 0)+'%'}}/>
-          </div>
-          <div className="practice-progress-people">
-            <span><i className="practice-person-dot samarth"/>Samarth <b>{practiceSamarthCount}</b></span>
-            <span><i className="practice-person-dot ankita"/>Ankita <b>{practiceAnkitaCount}</b></span>
+          <div className="practice-progress-split">
+            <div className="practice-progress-person samarth">
+              <div className="practice-progress-person-heading">
+                <span><i className="practice-person-dot samarth"/>Samarth</span>
+                <b>{practiceSamarthCount} / {PRACTICE_PROBLEMS.length}</b>
+              </div>
+              <div className="target-track practice-progress-track" role="progressbar" aria-label="Samarth solved questions" aria-valuemin={0} aria-valuemax={PRACTICE_PROBLEMS.length} aria-valuenow={practiceSamarthCount}>
+                <div className="target-fill practice-person-fill samarth" style={{width:(PRACTICE_PROBLEMS.length ? Math.min(100,practiceSamarthCount/PRACTICE_PROBLEMS.length*100) : 0)+'%'}}/>
+              </div>
+            </div>
+            <div className="practice-progress-person ankita">
+              <div className="practice-progress-person-heading">
+                <span><i className="practice-person-dot ankita"/>Ankita</span>
+                <b>{practiceAnkitaCount} / {PRACTICE_PROBLEMS.length}</b>
+              </div>
+              <div className="target-track practice-progress-track" role="progressbar" aria-label="Ankita solved questions" aria-valuemin={0} aria-valuemax={PRACTICE_PROBLEMS.length} aria-valuenow={practiceAnkitaCount}>
+                <div className="target-fill practice-person-fill ankita" style={{width:(PRACTICE_PROBLEMS.length ? Math.min(100,practiceAnkitaCount/PRACTICE_PROBLEMS.length*100) : 0)+'%'}}/>
+              </div>
+            </div>
           </div>
         </div>
         {practiceError && <div className="practice-error" role="status">{practiceError}</div>}

@@ -817,3 +817,19 @@ body.wallpaper-crossfading::after{opacity:1}
   .practice-problem-status{width:100%;justify-content:space-between}
   .practice-solved-by{justify-content:flex-start}
 }
+
+
+/* Practice Arena: separate, equal-width progress for each person */
+.practice-progress-heading{margin-bottom:12px}
+.practice-progress-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.practice-progress-person{min-width:0;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:rgba(0,0,0,.10)}
+.practice-progress-person-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.practice-progress-person-heading>span{display:flex;align-items:center;gap:7px;color:var(--text-primary);font-size:11px;font-weight:700}
+.practice-progress-person-heading>b{color:var(--text-secondary);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.practice-person-fill.samarth{background:#C99A4E}
+.practice-person-fill.ankita{background:#8DA9C4}
+@media(max-width:520px){
+ .practice-progress-split{gap:8px}
+ .practice-progress-person{padding:9px}
+ .practice-progress-person-heading{align-items:flex-start;flex-direction:column;gap:5px}
+}
