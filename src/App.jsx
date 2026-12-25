@@ -1092,7 +1092,6 @@ export default function App() {
   const conflict = overlapMessage(slots);
   const stats = useMemo(()=>Object.fromEntries(PEOPLE.map(p=>[p,getStats(rows,p,today)])),[rows,today]);
   const weekChart = useMemo(()=>makeWeekChartData(rows,today),[rows,today]);
-  const fortnightChart = useMemo(()=>makeChartData(rows,14,today),[rows,today]);
   const topics = ROADMAP.map(([week,name])=>({label:`${week} · ${name}`,value:name}));
 
   function toggleSlot(slot) { setSlots(old=>old.includes(slot)?old.filter(s=>s!==slot):[...old,slot]); }
@@ -1171,9 +1170,46 @@ export default function App() {
         <div className="panel-title"><div><div className="eyebrow">THIS WEEK</div><h3>Daily study hours</h3></div><span className="chart-tag">Mon – Sun</span></div>
         <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekChart} barGap={5} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C99A4E" radius={[4,4,0,0]}/><Bar dataKey="Ankita" fill="#8DA9C4" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div>
       </div>
-      <div className="panel chart-panel">
-        <div className="panel-title"><div><div className="eyebrow">LAST 14 DAYS</div><h3>Study consistency</h3></div><span className="chart-tag">Hours / day</span></div>
-        <div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={fortnightChart} barGap={3} margin={{top:10,right:8,left:-18,bottom:0}}><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e8ebef"/><XAxis dataKey="date" interval={1} tick={{fontSize:10,fill:'#7b8492'}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:11,fill:'#7b8492'}} axisLine={false} tickLine={false}/><Tooltip/><Legend/><Bar dataKey="Samarth" fill="#C99A4E" radius={[3,3,0,0]}/><Bar dataKey="Ankita" fill="#8DA9C4" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer></div>
+      <div className="panel countdown-panel">
+        <div className="countdown-heading">
+          <div><div className="eyebrow">WEEKLY PACE &amp; REMAINING</div><h3>Target countdown</h3></div>
+        </div>
+        <div className="countdown-people">
+          {PEOPLE.map(person=>{
+            const completed=stats[person].week;
+            const remaining=Math.max(0,16-completed);
+            const daysLeft=Math.max(1,7-today.getDay());
+            const pace=remaining/daysLeft;
+            const percent=Math.min(100,Math.round(completed/16*100));
+            const dailyTotals=Array.from({length:7},(_,i)=>{
+              const d=addDays(startOfWeek(today),i);
+              const key=dateKey(d);
+              return {date:d,hours:rows.filter(r=>r.person===person&&r.study_date===key).reduce((sum,r)=>sum+hoursFor(r),0)};
+            });
+            const best=dailyTotals.reduce((best,day)=>day.hours>best.hours?day:best,{date:today,hours:0});
+            const status=remaining===0?'Target reached':pace<=2?'On Track':'Needs attention';
+            return <div className={'countdown-person '+(person==='Ankita'?'ankita':'samarth')} key={person}>
+              <div className="countdown-person-name"><span className="countdown-avatar">{person==='Samarth'?'S':'A'}</span><strong>{person}</strong></div>
+              <div className="countdown-remaining">{remaining}h remaining</div>
+              <div className="countdown-progress-copy">To reach 16h target ({percent}% done)</div>
+              <div className={'countdown-status '+(remaining===0?'complete':pace<=2?'on-track':'needs-attention')}>{status}</div>
+              <div className="countdown-pace">{remaining===0?'Weekly target completed':(pace<=2?'Need ~':'Required pace: ')+pace.toFixed(1)+'h / day ('+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][today.getDay()]+'–Sun)'}</div>
+              <div className="countdown-best">✨ Best day: {best.hours>0?best.date.toLocaleDateString(undefined,{weekday:'short'})+' ('+best.hours.toFixed(1)+'h)':'Not logged yet'}</div>
+            </div>;
+          })}
+        </div>
+        <div className="countdown-stretch">
+          <div className="countdown-stretch-title">Remaining week stretch ({today.toLocaleDateString(undefined,{weekday:'short'})}–Sun)</div>
+          <div className="countdown-stretch-row">
+            {PEOPLE.map(person=>{
+              const remaining=Math.max(0,16-stats[person].week);
+              return <div className={'countdown-stretch-person '+(person==='Ankita'?'ankita':'samarth')} key={person}>
+                <span>{person}:</span><div className="countdown-stretch-track"><i style={{width:(remaining/16*100)+'%'}}/></div><b>{remaining}h left</b>
+              </div>;
+            })}
+          </div>
+          <div className="countdown-stretch-note">Both on track to hit combined target with remaining sessions.</div>
+        </div>
       </div>
     </section>
 

@@ -834,3 +834,33 @@ body.wallpaper-crossfading::after{opacity:1}
  .practice-progress-person-heading{align-items:flex-start;flex-direction:column;gap:5px}
 }
 
+
+
+/* Weekly target countdown — replaces the 14-day consistency chart */
+.countdown-panel{min-width:0;padding:17px 16px 13px;color:var(--text-primary);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.countdown-heading h3{font:800 16px Manrope;margin:4px 0 0;color:var(--text-primary)}
+.countdown-people{display:grid;grid-template-columns:1fr 1fr;margin-top:16px}
+.countdown-person{min-width:0;padding:0 13px 0 0}
+.countdown-person+.countdown-person{padding:0 0 0 16px;border-left:1px solid rgba(255,255,255,.13)}
+.countdown-person-name{display:flex;align-items:center;gap:8px;font-size:11px}
+.countdown-avatar{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;font-size:10px;font-weight:800;background:rgba(201,154,78,.20);color:#E8C58A}
+.countdown-person.ankita .countdown-avatar{background:rgba(141,169,196,.20);color:#B7CBE2}
+.countdown-remaining{margin-top:10px;font:800 21px Manrope;letter-spacing:-.5px;color:var(--text-primary)}
+.countdown-progress-copy{margin-top:3px;color:var(--text-secondary);font-size:9px}
+.countdown-status{display:inline-flex;margin-top:10px;padding:4px 8px;border-radius:20px;font-size:9px;font-weight:750}
+.countdown-status.on-track,.countdown-status.complete{background:rgba(82,160,111,.17);color:#8FD2A5}
+.countdown-status.needs-attention{background:rgba(201,154,78,.17);color:#E6BE7D}
+.countdown-pace,.countdown-best{margin-top:9px;color:var(--text-secondary);font-size:9px;line-height:1.45}
+.countdown-best{margin-top:5px}
+.countdown-stretch{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.13)}
+.countdown-stretch-title{margin-bottom:9px;color:var(--text-primary);font-size:10px;font-weight:700}
+.countdown-stretch-row{display:grid;gap:8px}
+.countdown-stretch-person{display:flex;align-items:center;gap:7px;min-width:0;font-size:9px;color:var(--text-secondary)}
+.countdown-stretch-person>span{width:47px;flex:0 0 47px}
+.countdown-stretch-track{height:6px;flex:1;min-width:0;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.12)}
+.countdown-stretch-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#C99A4E,#E2C17D)}
+.countdown-stretch-person.ankita .countdown-stretch-track i{background:linear-gradient(90deg,#7896B8,#A9C2DE)}
+.countdown-stretch-person b{width:42px;text-align:right;white-space:nowrap;color:var(--text-primary);font-size:9px}
+.countdown-stretch-note{margin-top:9px;color:var(--text-secondary);font-size:9px}
+@media(max-width:760px){.countdown-panel{padding:15px 13px}.countdown-person{padding-right:9px}.countdown-person+.countdown-person{padding-left:11px}.countdown-remaining{font-size:18px}}
+@media(max-width:520px){.countdown-people{gap:12px}.countdown-person{padding-right:8px}.countdown-person+.countdown-person{padding-left:10px}.countdown-remaining{font-size:17px}}
