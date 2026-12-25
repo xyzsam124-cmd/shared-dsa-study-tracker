@@ -833,3 +833,23 @@ body.wallpaper-crossfading::after{opacity:1}
  .practice-progress-person{padding:9px}
  .practice-progress-person-heading{align-items:flex-start;flex-direction:column;gap:5px}
 }
+
+
+/* Practice Arena section switcher and embedded Apna College playlist */
+.practice-arena-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.practice-view-toggle{min-width:104px}
+.practice-view-toggle.active{background:rgba(56,215,227,.19);border-color:rgba(56,215,227,.52);color:#C4F7F8;box-shadow:inset 0 0 0 1px rgba(56,215,227,.08)}
+.youtube-mark{font-size:11px;color:#FF7777;line-height:1}
+.lecture-room{display:grid;gap:14px}
+.lecture-room-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.lecture-room-heading h4{margin:3px 0 4px;color:var(--text-primary);font:800 15px Manrope}
+.lecture-room-heading p{margin:0;color:var(--text-secondary);font-size:11px}
+.lecture-room-heading>a{display:inline-flex;align-items:center;gap:5px;color:#9BEAF0;font-size:10px;font-weight:750;text-decoration:none;white-space:nowrap}
+.lecture-room-heading>a:hover{color:#D2FAFC}
+.lecture-player-wrap{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:#08090B;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.lecture-player-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+@media(max-width:600px){
+ .practice-arena-actions{width:100%;margin-left:60px}
+ .practice-view-toggle{flex:1;min-width:0}
+ .lecture-room-heading{align-items:flex-start;flex-direction:column}
+}
