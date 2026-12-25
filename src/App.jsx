@@ -1193,26 +1193,27 @@ export default function App() {
             <span className="youtube-mark">▶</span> YouTube
           </button>
           <button type="button" className={`practice-arena-toggle practice-view-toggle ${practiceOpen && practiceView==='problems'?'active':''}`} onClick={()=>{setPracticeView('problems');setPracticeOpen(true);}}>
-            <Code2 size={14}/> Problems
+            <Code2 size={14}/> Browse problems
           </button>
         </div>
       </div>
       {practiceOpen && <div className="practice-arena-browser">
         {practiceView === 'youtube' ? <section className="lecture-room">
           <div className="lecture-room-heading">
-            <div><div className="eyebrow">APNA COLLEGE · DSA IN C++</div><h4>Lecture playlist</h4><p>Continue your DSA lectures without leaving the tracker.</p></div>
-            <a href="https://www.youtube.com/playlist?list=PLfqMhTWNBTe137I_EPQd34TsgV6IO55pt" target="_blank" rel="noreferrer">Open on YouTube <ArrowUpRight size={13}/></a>
+            <div><div className="eyebrow">APNA COLLEGE · DSA IN C++</div><h4>Choose a lecture</h4><p>The playlist is loaded below. Open the playlist queue in the player to see all lectures, then select the one you want.</p></div>
+            <a href="https://www.youtube.com/playlist?list=PLfqMhTWNBTe137I_EPQd34TsgV6IO55pt" target="_blank" rel="noreferrer">Full playlist on YouTube <ArrowUpRight size={13}/></a>
           </div>
           <div className="lecture-player-wrap">
             <iframe
-              src="https://www.youtube.com/embed/videoseries?list=PLfqMhTWNBTe137I_EPQd34TsgV6IO55pt"
-              title="Apna College DSA playlist"
+              src="https://www.youtube.com/embed/videoseries?list=PLfqMhTWNBTe137I_EPQd34TsgV6IO55pt&index=0&controls=1&rel=0"
+              title="Choose a lecture from the Apna College DSA playlist"
               loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
           </div>
+          <div className="lecture-playlist-hint"><span className="youtube-mark">▶</span><span>To choose a specific lecture, open the playlist queue using the playlist icon in the YouTube player, then click its title.</span></div>
         </section> : <>
         <div className="practice-progress">
           <div className="practice-progress-heading">
