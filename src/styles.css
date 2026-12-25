@@ -713,3 +713,56 @@ body.wallpaper-crossfading::after{opacity:1}
   .practice-arena-section{align-items:flex-start;flex-direction:column;padding:15px}
   .practice-arena-status{margin-left:60px}
 }
+
+
+/* Practice Arena browser */
+.practice-arena-section{display:block}
+.practice-arena-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.practice-arena-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;
+  padding:9px 13px;border-radius:10px;border:1px solid rgba(56,215,227,.26);
+  color:#9BEAF0;background:rgba(56,215,227,.09);font-size:11px;font-weight:750;cursor:pointer;
+}
+.practice-arena-toggle:hover{background:rgba(56,215,227,.15)}
+.practice-arena-toggle svg{transition:transform .2s ease}
+.practice-arena-toggle svg.is-rotated{transform:rotate(180deg)}
+.practice-arena-browser{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
+.practice-filter-label{font-size:9px;letter-spacing:1.2px;font-weight:800;color:var(--text-muted);margin-bottom:9px}
+.practice-topic-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0}
+.practice-topic-chips button,.practice-difficulty-filters button{
+  padding:7px 11px;border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  background:rgba(255,255,255,.055);color:var(--text-secondary);
+  font-size:10px;font-weight:650;cursor:pointer;transition:all .16s ease;
+}
+.practice-topic-chips button:hover,.practice-difficulty-filters button:hover{border-color:rgba(56,215,227,.35);color:#fff}
+.practice-topic-chips button.active,.practice-difficulty-filters button.active{
+  background:rgba(56,215,227,.14);border-color:rgba(56,215,227,.42);color:#A5F0F3;
+}
+.practice-filter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:17px 0 13px}
+.practice-filter-row .practice-filter-label{margin:0}
+.practice-difficulty-filters{display:flex;flex-wrap:wrap;gap:6px}
+.practice-problem-heading{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 8px;color:var(--text-primary)}
+.practice-problem-heading strong{font-size:13px}
+.practice-problem-heading span{font-size:10px;color:var(--text-muted)}
+.practice-problem-list{display:grid;gap:6px}
+.practice-problem-row{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;
+  border:1px solid rgba(255,255,255,.10);border-radius:10px;
+  background:rgba(0,0,0,.13);color:var(--text-primary);text-decoration:none;
+  transition:background .16s ease,border-color .16s ease;
+}
+.practice-problem-row:hover{background:rgba(255,255,255,.075);border-color:rgba(56,215,227,.28)}
+.practice-problem-name{font-size:11px;font-weight:650;flex:1;min-width:0}
+.practice-problem-row>svg{color:var(--text-muted);flex:0 0 auto}
+.practice-difficulty{font-size:9px;font-weight:750;min-width:48px;text-align:center}
+.practice-difficulty.easy{color:#65D6A1}
+.practice-difficulty.medium{color:#E8BD6B}
+.practice-difficulty.hard{color:#F08A8A}
+.practice-empty{color:var(--text-muted);font-size:11px;padding:10px 0}
+.practice-arena-footnote{margin:12px 0 0;color:var(--text-muted);font-size:9px;line-height:1.5}
+@media(max-width:600px){
+ .practice-arena-top{align-items:flex-start;flex-direction:column}
+ .practice-arena-toggle{margin-left:60px}
+ .practice-filter-row{align-items:flex-start;flex-direction:column}
+ .practice-problem-row{gap:8px}
+}

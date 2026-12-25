@@ -120,6 +120,28 @@ const DSA_QUOTES = [
   "Think independently before looking for a hint.",
   "Measure progress by understanding, not only problem counts."
 ];
+
+const PRACTICE_TOPICS = ['Arrays','Strings','Linked Lists','Binary Search','Trees'];
+const PRACTICE_PROBLEMS = [
+  {title:'Two Sum',topic:'Arrays',difficulty:'Easy',slug:'two-sum'},
+  {title:'Best Time to Buy and Sell Stock',topic:'Arrays',difficulty:'Easy',slug:'best-time-to-buy-and-sell-stock'},
+  {title:'Contains Duplicate',topic:'Arrays',difficulty:'Easy',slug:'contains-duplicate'},
+  {title:'Product of Array Except Self',topic:'Arrays',difficulty:'Medium',slug:'product-of-array-except-self'},
+  {title:'3Sum',topic:'Arrays',difficulty:'Medium',slug:'3sum'},
+  {title:'Container With Most Water',topic:'Arrays',difficulty:'Medium',slug:'container-with-most-water'},
+  {title:'Valid Anagram',topic:'Strings',difficulty:'Easy',slug:'valid-anagram'},
+  {title:'Longest Substring Without Repeating Characters',topic:'Strings',difficulty:'Medium',slug:'longest-substring-without-repeating-characters'},
+  {title:'Group Anagrams',topic:'Strings',difficulty:'Medium',slug:'group-anagrams'},
+  {title:'Reverse Linked List',topic:'Linked Lists',difficulty:'Easy',slug:'reverse-linked-list'},
+  {title:'Merge Two Sorted Lists',topic:'Linked Lists',difficulty:'Easy',slug:'merge-two-sorted-lists'},
+  {title:'Linked List Cycle',topic:'Linked Lists',difficulty:'Easy',slug:'linked-list-cycle'},
+  {title:'Binary Search',topic:'Binary Search',difficulty:'Easy',slug:'binary-search'},
+  {title:'Search in Rotated Sorted Array',topic:'Binary Search',difficulty:'Medium',slug:'search-in-rotated-sorted-array'},
+  {title:'Maximum Depth of Binary Tree',topic:'Trees',difficulty:'Easy',slug:'maximum-depth-of-binary-tree'},
+  {title:'Invert Binary Tree',topic:'Trees',difficulty:'Easy',slug:'invert-binary-tree'},
+  {title:'Validate Binary Search Tree',topic:'Trees',difficulty:'Medium',slug:'validate-binary-search-tree'}
+];
+
 const PEOPLE = ['Samarth', 'Ankita'];
 const MORNING = ['M1', 'M2', 'M3'];
 const EVENING = ['E1', 'E2', 'E3', 'E4'];
@@ -324,6 +346,9 @@ function LoginScreen({ onUnlock }) {
 
 export default function App() {
   const [quoteIndex,setQuoteIndex] = useState(0);
+  const [practiceOpen,setPracticeOpen] = useState(false);
+  const [practiceTopic,setPracticeTopic] = useState('Arrays');
+  const [practiceDifficulty,setPracticeDifficulty] = useState('All');
   const [wallpaper,setWallpaper] = useState(()=>localStorage.getItem('dsa_tracker_wallpaper') === 'triston' ? 'triston' : 'chicago');
   const [wallpaperReady,setWallpaperReady] = useState(false);
   useEffect(()=>{
@@ -553,19 +578,42 @@ export default function App() {
       </div>
     </section>
 
-    <section className="practice-arena-section">
-      <div className="practice-arena-main">
-        <div className="practice-arena-icon"><Code2 size={25}/></div>
-        <div className="practice-arena-copy">
-          <div className="eyebrow">DSA PRACTICE</div>
-          <h3>Practice Arena</h3>
-          <p>Pick a topic, choose your difficulty, and work through problems at your own pace.</p>
-          <div className="practice-topic-chips">
-            <span>Arrays</span><span>Strings</span><span>Linked Lists</span><span>Binary Search</span><span>Trees</span>
+    <section className={`practice-arena-section ${practiceOpen?'is-open':''}`}>
+      <div className="practice-arena-top">
+        <div className="practice-arena-main">
+          <div className="practice-arena-icon"><Code2 size={24}/></div>
+          <div className="practice-arena-copy">
+            <div className="eyebrow">DSA PRACTICE</div>
+            <h3>Practice Arena</h3>
+            <p>Choose a topic, filter by difficulty, and find your next problem.</p>
           </div>
         </div>
+        <button type="button" className="practice-arena-toggle" onClick={()=>setPracticeOpen(open=>!open)}>
+          {practiceOpen?'Close arena':'Browse problems'} <ChevronDown size={15} className={practiceOpen?'is-rotated':''}/>
+        </button>
       </div>
-      <div className="practice-arena-status"><span className="practice-status-dot"/> Coming soon</div>
+      {practiceOpen && <div className="practice-arena-browser">
+        <div className="practice-filter-label">TOPIC</div>
+        <div className="practice-topic-chips">
+          {PRACTICE_TOPICS.map(item=><button type="button" key={item} className={practiceTopic===item?'active':''} onClick={()=>setPracticeTopic(item)}>{item}</button>)}
+        </div>
+        <div className="practice-filter-row">
+          <span className="practice-filter-label">DIFFICULTY</span>
+          <div className="practice-difficulty-filters">
+            {['All','Easy','Medium','Hard'].map(level=><button type="button" key={level} className={practiceDifficulty===level?'active':''} onClick={()=>setPracticeDifficulty(level)}>{level}</button>)}
+          </div>
+        </div>
+        <div className="practice-problem-heading"><strong>{practiceTopic}</strong><span>{PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic && (practiceDifficulty==='All'||problem.difficulty===practiceDifficulty)).length} problems</span></div>
+        <div className="practice-problem-list">
+          {PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic && (practiceDifficulty==='All'||problem.difficulty===practiceDifficulty)).map(problem=><a className="practice-problem-row" key={problem.slug} href={`https://leetcode.com/problems/${problem.slug}/`} target="_blank" rel="noreferrer">
+            <span className="practice-problem-name">{problem.title}</span>
+            <span className={`practice-difficulty ${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
+            <ArrowUpRight size={15}/>
+          </a>)}
+          {PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic && (practiceDifficulty==='All'||problem.difficulty===practiceDifficulty)).length===0 && <p className="practice-empty">No {practiceDifficulty} problems in this topic yet.</p>}
+        </div>
+        <p className="practice-arena-footnote">Problems open on LeetCode. In-portal coding and submissions will be a later upgrade.</p>
+      </div>}
     </section>
 
     <div className="chat-section-wrap">
