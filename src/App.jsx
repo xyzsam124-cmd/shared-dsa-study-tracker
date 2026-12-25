@@ -218,7 +218,7 @@ function downloadMonthlyReport(rows, today, person) {
   const bg=[15,23,42], card=[30,41,59], line=[57,72,91], white=[239,245,250], muted=[157,173,190], cyan=[65,190,230], green=[24,183,139];
   const paint=()=>{pdf.setFillColor(...bg);pdf.rect(0,0,W,H,'F');};
   const box=(x,y,w,h)=>{pdf.setFillColor(...card);pdf.setDrawColor(...line);pdf.roundedRect(x,y,w,h,3,3,'FD');};
-  const txt=(s,x,y,size=8,color=white,bold=false)=>{pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color);pdf.text(String(s),x,y);};
+  const txt=(s,x,y,size=8,color=white,bold=false)=>{pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color);pdf.text(Array.isArray(s)?s:String(s),x,y);};
   const foot=()=>{pdf.setDrawColor(...line);pdf.line(10,H-12,W-10,H-12);txt('PERSONAL REPORT  •  '+person.toUpperCase()+'  •  DAILY DSA TRACKER',10,H-7,6,muted);};
   const monthName=today.toLocaleDateString(undefined,{month:'long',year:'numeric'}).toUpperCase();
   paint();
