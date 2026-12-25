@@ -739,7 +739,7 @@ function makeWeekChartData(rows, today) {
     };
   });
 }
-function downloadMonthlyReport(rows, today, person) {
+function downloadMonthlyReport(rows, today, person, practiceSolved = []) {
   if (!person) return;
   const ownRows = rows.filter(r => r.person === person);
   const year=today.getFullYear(), month=today.getMonth(), days=today.getDate();
@@ -801,6 +801,59 @@ function downloadMonthlyReport(rows, today, person) {
     if(lines.length)txt(lines.slice(0,5),14,y+20,6.5,muted);
     y+=h+3;
   });
+  foot();
+
+  // Practice Arena progress is shared, while the monthly question list is personal.
+  const practiceTotal = PRACTICE_PROBLEMS.length;
+  const solvedCounts = Object.fromEntries(PEOPLE.map(name=>[
+    name, practiceSolved.filter(item=>item.person===name).length
+  ]));
+  const monthSolved = practiceSolved
+    .filter(item=>{
+      if(item.person!==person || !item.solved_at) return false;
+      const solvedDate=new Date(item.solved_at);
+      return !Number.isNaN(solvedDate.getTime()) &&
+        solvedDate.getFullYear()===year && solvedDate.getMonth()===month && solvedDate<=today;
+    })
+    .sort((a,b)=>new Date(b.solved_at)-new Date(a.solved_at));
+  const problemByNumber = new Map(PRACTICE_PROBLEMS.map(problem=>[String(problem.number),problem]));
+  pdf.addPage();paint();
+  txt('PRACTICE ARENA',10,18,15,white,true);
+  txt(monthName+'  •  SHARED QUESTION-SOLVING PROGRESS',10,25,8,muted);
+  const progressY=34, progressGap=8, progressW=(W-20-progressGap)/2;
+  PEOPLE.forEach((name,index)=>{
+    const x=10+index*(progressW+progressGap), count=solvedCounts[name];
+    box(x,progressY,progressW,34);
+    const accent=name==='Samarth'?[201,154,78]:[141,169,196];
+    txt(name.toUpperCase(),x+4,progressY+8,7,accent,true);
+    txt(count+' / '+practiceTotal+' solved',x+4,progressY+17,9,white,true);
+    pdf.setFillColor(48,63,82);pdf.roundedRect(x+4,progressY+23,progressW-8,4,2,2,'F');
+    const fillW=(progressW-8)*(practiceTotal?Math.min(1,count/practiceTotal):0);
+    if(fillW>0){pdf.setFillColor(...accent);pdf.roundedRect(x+4,progressY+23,fillW,4,2,2,'F');}
+    txt(Math.round((practiceTotal?count/practiceTotal:0)*100)+'% complete',x+4,progressY+31,5.8,muted);
+  });
+  const listTop=progressY+44;
+  box(10,listTop,W-20,Math.max(32,Math.min(210,19+monthSolved.length*8)));
+  txt('QUESTIONS SOLVED THIS MONTH  •  '+person.toUpperCase(),14,listTop+8,9,white,true);
+  txt(monthSolved.length+' questions solved in '+monthName,14,listTop+14,6.5,muted);
+  let qy=listTop+23;
+  if(!monthSolved.length){
+    txt('No Practice Arena questions marked as solved this month.',14,qy,7,muted);
+  } else {
+    monthSolved.forEach(item=>{
+      const problem=problemByNumber.get(String(item.problem_number));
+      const title=problem ? '#'+problem.number+'  '+problem.context : '#'+item.problem_number;
+      const date=new Date(item.solved_at).toLocaleDateString(undefined,{day:'2-digit',month:'short'});
+      if(qy>H-18){
+        foot();pdf.addPage();paint();qy=18;
+        txt('PRACTICE ARENA  •  MONTHLY SOLVED QUESTIONS (CONTINUED)',10,qy,10,white,true);qy+=12;
+      }
+      txt(title,14,qy,7,white,true);
+      txt(date, W-14,qy,6.5,muted,false);
+      pdf.setDrawColor(...line);pdf.line(14,qy+2,W-14,qy+2);
+      qy+=8;
+    });
+  }
   foot();
   pdf.save('DSA-monthly-report-'+person.toLowerCase()+'-'+dateKey(today)+'.pdf');
 }
@@ -1091,7 +1144,7 @@ export default function App() {
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
     {notice && <div className="session-toast" role="status" aria-live="polite"><span className="session-toast-icon"><Check size={16}/></span><span className="session-toast-message">{notice}</span><button className="session-toast-close" aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={15}/></button></div>}
 
-    <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today,loginPerson)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
+    <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today,loginPerson,practiceSolved)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
       <StatCard name="Samarth" stats={stats.Samarth} accent="samarth"/>
       <StatCard name="Ankita" stats={stats.Ankita} accent="ankita"/>
