@@ -783,3 +783,37 @@ body.wallpaper-crossfading::after{opacity:1}
 .practice-problem-name{font-weight:600}
 .practice-problem-row>svg{margin-left:auto}
 @media(max-width:600px){.practice-selected-topic{margin-top:16px}.practice-problem-number{flex-basis:42px}}
+
+
+/* Shared Practice Arena solved-question progress */
+.practice-progress{margin:0 0 18px;padding:14px 15px;border:1px solid rgba(255,255,255,.10);border-radius:13px;background:rgba(255,255,255,.035)}
+.practice-progress-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
+.practice-progress-heading>div{display:grid;gap:3px}
+.practice-progress-heading strong{font:800 13px Manrope;color:var(--text-primary)}
+.practice-progress-heading>span{font-size:11px;font-weight:750;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.practice-progress-track{height:9px;background:rgba(255,255,255,.12)}
+.practice-combined-fill{background:linear-gradient(90deg,#38E8E1,#48B8D0,#5B78C7)}
+.practice-progress-people{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
+.practice-progress-people>span{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-secondary)}
+.practice-progress-people b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+.practice-person-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.practice-person-dot.samarth{background:#C99A4E}
+.practice-person-dot.ankita{background:#8DA9C4}
+.practice-error{margin:0 0 12px;padding:9px 11px;border-radius:8px;background:rgba(240,138,138,.10);color:#F2A1A1;font-size:10px}
+.practice-problem-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid rgba(255,255,255,.08);border-radius:9px;background:rgba(255,255,255,.025)}
+.practice-problem-row:hover{background:rgba(255,255,255,.055)}
+.practice-problem-link{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.practice-problem-link>svg{color:var(--text-muted);flex:0 0 auto}
+.practice-problem-status{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto}
+.practice-solved-by{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.practice-solved-chip{padding:3px 6px;border-radius:20px;font-size:9px;font-weight:750;white-space:nowrap}
+.practice-solved-chip.samarth{color:#E5BD80;background:rgba(201,154,78,.13)}
+.practice-solved-chip.ankita{color:#AFC6E1;background:rgba(141,169,196,.14)}
+.practice-solve-button{min-width:88px;padding:6px 8px;border:1px solid rgba(56,215,227,.25);border-radius:7px;background:rgba(56,215,227,.08);color:#8DE5E9;font-size:9px;font-weight:750;cursor:pointer;white-space:nowrap}
+.practice-solve-button.is-solved{border-color:rgba(101,214,161,.28);background:rgba(101,214,161,.10);color:#80D9AC}
+.practice-solve-button:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){
+  .practice-problem-row{align-items:flex-start;flex-direction:column;gap:7px}
+  .practice-problem-status{width:100%;justify-content:space-between}
+  .practice-solved-by{justify-content:flex-start}
+}

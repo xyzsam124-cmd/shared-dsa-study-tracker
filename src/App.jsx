@@ -597,6 +597,9 @@ export default function App() {
   const [practiceOpen,setPracticeOpen] = useState(false);
   const [practiceTopic,setPracticeTopic] = useState('Patterns');
   const [practiceDifficulty,setPracticeDifficulty] = useState('All');
+  const [practiceSolved,setPracticeSolved] = useState([]);
+  const [practiceSaving,setPracticeSaving] = useState(null);
+  const [practiceError,setPracticeError] = useState('');
   const [wallpaper,setWallpaper] = useState(()=>localStorage.getItem('dsa_tracker_wallpaper') === 'triston' ? 'triston' : 'chicago');
   const [wallpaperReady,setWallpaperReady] = useState(false);
   useEffect(()=>{
@@ -684,6 +687,28 @@ export default function App() {
     if (error) setError(error.message); else { setRows(data || []); setError(''); }
     setLoading(false);
   }
+  async function loadPracticeSolved() {
+    if (!supabase) return;
+    const {data,error} = await supabase.from('practice_solved').select('problem_number,person,solved_at');
+    if (error) setPracticeError('Solved-question tracking is not set up yet. Run the Practice Arena SQL setup in Supabase.');
+    else { setPracticeSolved(data || []); setPracticeError(''); }
+  }
+  const isPracticeSolved = (number,profile) => practiceSolved.some(item=>item.problem_number===number && item.person===profile);
+  const practiceSamarthCount = practiceSolved.filter(item=>item.person==='Samarth').length;
+  const practiceAnkitaCount = practiceSolved.filter(item=>item.person==='Ankita').length;
+  const practiceTotalSolves = PRACTICE_PROBLEMS.length * 2;
+  async function togglePracticeSolved(problem) {
+    if (!supabase || !loginPerson || practiceSaving!==null) return;
+    setPracticeSaving(problem.number);
+    setPracticeError('');
+    const alreadySolved = isPracticeSolved(problem.number,loginPerson);
+    const result = alreadySolved
+      ? await supabase.from('practice_solved').delete().eq('problem_number',problem.number).eq('person',loginPerson)
+      : await supabase.from('practice_solved').upsert({problem_number:problem.number,person:loginPerson},{onConflict:'person,problem_number'});
+    if (result.error) setPracticeError('Could not update this question. Check the Practice Arena SQL setup and try again.');
+    else await loadPracticeSolved();
+    setPracticeSaving(null);
+  }
   async function loadMessages() {
     if (!supabase || !loginPerson) return;
     setChatLoading(true);
@@ -723,6 +748,14 @@ export default function App() {
     }
   },[chatOpen,messages,loginPerson]);
   useEffect(()=>{ loadRows(); },[]);
+  useEffect(()=>{
+    if (!unlocked || !supabase) return;
+    loadPracticeSolved();
+    const channel = supabase.channel('practice-solved-live')
+      .on('postgres_changes',{event:'*',schema:'public',table:'practice_solved'},()=>loadPracticeSolved())
+      .subscribe();
+    return ()=>{ supabase.removeChannel(channel); };
+  },[unlocked]);
   useEffect(()=>{
     if (!supabase) return;
     const channel = supabase.channel('study-logs-live')
@@ -841,6 +874,20 @@ export default function App() {
         </button>
       </div>
       {practiceOpen && <div className="practice-arena-browser">
+        <div className="practice-progress">
+          <div className="practice-progress-heading">
+            <div><div className="eyebrow">SHARED PROGRESS</div><strong>Questions solved</strong></div>
+            <span>{practiceSolved.length} / {practiceTotalSolves} solves</span>
+          </div>
+          <div className="target-track practice-progress-track" role="progressbar" aria-label="Combined solved questions" aria-valuemin={0} aria-valuemax={practiceTotalSolves} aria-valuenow={practiceSolved.length}>
+            <div className="target-fill practice-combined-fill" style={{width:(practiceTotalSolves ? Math.min(100,practiceSolved.length/practiceTotalSolves*100) : 0)+'%'}}/>
+          </div>
+          <div className="practice-progress-people">
+            <span><i className="practice-person-dot samarth"/>Samarth <b>{practiceSamarthCount}</b></span>
+            <span><i className="practice-person-dot ankita"/>Ankita <b>{practiceAnkitaCount}</b></span>
+          </div>
+        </div>
+        {practiceError && <div className="practice-error" role="status">{practiceError}</div>}
         <div className="practice-filter-label">TOPIC · 27 MODULES</div>
         <div className="practice-topic-chips">
           {PRACTICE_TOPICS.map(item=><button type="button" key={item} className={practiceTopic===item?'active':''} onClick={()=>setPracticeTopic(item)}>{item}</button>)}
@@ -857,11 +904,27 @@ export default function App() {
               <strong>{level}</strong><span>{levelProblems.length} questions</span>
             </div>
             <div className="practice-problem-list">
-              {levelProblems.map(problem=><a className="practice-problem-row" key={problem.topic+'-'+problem.number} href={`https://leetcode.com/problemset/?search=${problem.number}`} target="_blank" rel="noreferrer">
-                <span className="practice-problem-number">#{problem.number}</span>
-                <span className="practice-problem-name">{problem.context}</span>
-                <ArrowUpRight size={15}/>
-              </a>)}
+              {levelProblems.map(problem=>{
+                const samarthSolved = isPracticeSolved(problem.number,'Samarth');
+                const ankitaSolved = isPracticeSolved(problem.number,'Ankita');
+                const currentSolved = isPracticeSolved(problem.number,loginPerson);
+                return <div className="practice-problem-row" key={problem.topic+'-'+problem.number}>
+                  <a className="practice-problem-link" href={`https://leetcode.com/problemset/?search=${problem.number}`} target="_blank" rel="noreferrer">
+                    <span className="practice-problem-number">#{problem.number}</span>
+                    <span className="practice-problem-name">{problem.context}</span>
+                    <ArrowUpRight size={15}/>
+                  </a>
+                  <div className="practice-problem-status">
+                    <div className="practice-solved-by">
+                      {samarthSolved && <span className="practice-solved-chip samarth">Samarth ✓</span>}
+                      {ankitaSolved && <span className="practice-solved-chip ankita">Ankita ✓</span>}
+                    </div>
+                    <button type="button" className={`practice-solve-button ${currentSolved?'is-solved':''}`} onClick={()=>togglePracticeSolved(problem)} disabled={!loginPerson || practiceSaving!==null}>
+                      {practiceSaving===problem.number?'Saving…':currentSolved?'Solved ✓':'Mark solved'}
+                    </button>
+                  </div>
+                </div>;
+              })}
             </div>
           </section> : null;
         })}
