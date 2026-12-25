@@ -1149,22 +1149,6 @@ export default function App() {
       <StatCard name="Ankita" stats={stats.Ankita} accent="ankita"/>
     </div>
 
-    <section className="weekly-target panel">
-      <div className="weekly-target-heading">
-        <div><div className="eyebrow">WEEKLY GOAL</div><h3>16-hour target</h3></div>
-      </div>
-      {PEOPLE.map(person=>{
-        const completed=stats[person].week;
-        const percent=Math.round(completed/16*100);
-        return <div className="target-person" key={person}>
-          <div className="target-person-meta"><strong>{person}</strong><span>{completed} / 16 hrs <b>{percent}%</b></span></div>
-          <div className="target-track" role="progressbar" aria-label={person+' weekly target'} aria-valuemin={0} aria-valuemax={16} aria-valuenow={Math.min(completed,16)}>
-            <div className={'target-fill '+(person==='Ankita'?'ankita':'samarth')} style={{width:Math.min(percent,100)+'%'}}/>
-          </div>
-        </div>;
-      })}
-    </section>
-
     <section className="charts-grid">
       <div className="panel chart-panel">
         <div className="panel-title"><div><div className="eyebrow">THIS WEEK</div><h3>Daily study hours</h3></div><span className="chart-tag">Mon – Sun</span></div>
@@ -1199,16 +1183,19 @@ export default function App() {
           })}
         </div>
         <div className="countdown-stretch">
-          <div className="countdown-stretch-title">Remaining week stretch ({today.toLocaleDateString(undefined,{weekday:'short'})}–Sun)</div>
-          <div className="countdown-stretch-row">
+          <div className="countdown-stretch-title">Weekly goal progress</div>
+          <div className="countdown-goal-bars">
             {PEOPLE.map(person=>{
-              const remaining=Math.max(0,16-stats[person].week);
-              return <div className={'countdown-stretch-person '+(person==='Ankita'?'ankita':'samarth')} key={person}>
-                <span>{person}:</span><div className="countdown-stretch-track"><i style={{width:(remaining/16*100)+'%'}}/></div><b>{remaining}h left</b>
+              const completed=stats[person].week;
+              const percent=Math.round(completed/16*100);
+              return <div className={'countdown-goal-person '+(person==='Ankita'?'ankita':'samarth')} key={person}>
+                <div className="countdown-goal-meta"><strong>{person}</strong><span>{completed} / 16h <b>{percent}%</b></span></div>
+                <div className="countdown-goal-track" role="progressbar" aria-label={person+' weekly goal'} aria-valuemin={0} aria-valuemax={16} aria-valuenow={Math.min(completed,16)}>
+                  <i style={{width:Math.min(percent,100)+'%'}}/>
+                </div>
               </div>;
             })}
           </div>
-          <div className="countdown-stretch-note">{PEOPLE.every(person=>Math.max(0,16-stats[person].week)===0 || Math.max(0,16-stats[person].week)/(today.getDay()===0?1:8-today.getDay())<=2)?"Both on track to hit their targets with remaining sessions.":"The remaining sessions can still close the gap."}</div>
         </div>
       </div>
     </section>

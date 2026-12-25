@@ -864,3 +864,16 @@ body.wallpaper-crossfading::after{opacity:1}
 .countdown-stretch-note{margin-top:9px;color:var(--text-secondary);font-size:9px}
 @media(max-width:760px){.countdown-panel{padding:15px 13px}.countdown-person{padding-right:9px}.countdown-person+.countdown-person{padding-left:11px}.countdown-remaining{font-size:18px}}
 @media(max-width:520px){.countdown-people{gap:12px}.countdown-person{padding-right:8px}.countdown-person+.countdown-person{padding-left:10px}.countdown-remaining{font-size:17px}}
+
+
+/* Weekly goal bars are shown inside the target countdown card */
+.countdown-goal-bars{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.countdown-goal-person{min-width:0}
+.countdown-goal-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;color:var(--text-primary);font-size:9px}
+.countdown-goal-meta strong{font-weight:750}
+.countdown-goal-meta span{color:var(--text-secondary);white-space:nowrap}
+.countdown-goal-meta b{margin-left:5px;color:var(--text-primary)}
+.countdown-goal-track{height:7px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.14)}
+.countdown-goal-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#C99A4E,#E2C17D);transition:width .35s ease}
+.countdown-goal-person.ankita .countdown-goal-track i{background:linear-gradient(90deg,#7896B8,#A9C2DE)}
+@media(max-width:520px){.countdown-goal-bars{grid-template-columns:1fr;gap:10px}}
