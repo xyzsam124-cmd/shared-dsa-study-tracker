@@ -203,52 +203,70 @@ function makeWeekChartData(rows, today) {
     };
   });
 }
-function downloadMonthlyReport(rows, today) {
-  const end = new Date(today);
-  const start = addDays(end, -29);
-  const startKey = dateKey(start);
-  const endKey = dateKey(end);
-  const reportRows = rows.filter(r => r.study_date >= startKey && r.study_date <= endKey);
-  const daily = Array.from({length:30}, (_,i) => {
-    const d = addDays(start, i);
-    const key = dateKey(d);
-    const dayRows = reportRows.filter(r => r.study_date === key);
-    return { date:d, key, samarth:dayRows.filter(r=>r.person==='Samarth').reduce((n,r)=>n+hoursFor(r),0), ankita:dayRows.filter(r=>r.person==='Ankita').reduce((n,r)=>n+hoursFor(r),0) };
+function downloadMonthlyReport(rows, today, person) {
+  if (!person) return;
+  const ownRows = rows.filter(r => r.person === person);
+  const year=today.getFullYear(), month=today.getMonth(), days=today.getDate();
+  const monthStart=new Date(year,month,1), monthDays=new Date(year,month+1,0).getDate();
+  const monthRows=ownRows.filter(r=>{const d=parseDate(r.study_date);return d.getFullYear()===year&&d.getMonth()===month&&d<=today;});
+  const active=new Set(monthRows.map(r=>r.study_date)).size;
+  const hours=monthRows.reduce((n,r)=>n+hoursFor(r),0), stats=getStats(ownRows,person,today);
+  const topics={};
+  monthRows.forEach(r=>{const k=r.topic||'Unspecified';if(!topics[k])topics[k]={sessions:0,hours:0,last:r.study_date};topics[k].sessions++;topics[k].hours+=hoursFor(r);if(r.study_date>topics[k].last)topics[k].last=r.study_date;});
+  const topicRows=Object.entries(topics).sort((a,b)=>b[1].hours-a[1].hours);
+  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}), W=pdf.internal.pageSize.getWidth(), H=pdf.internal.pageSize.getHeight();
+  const bg=[15,23,42], card=[30,41,59], line=[57,72,91], white=[239,245,250], muted=[157,173,190], cyan=[65,190,230], green=[24,183,139];
+  const paint=()=>{pdf.setFillColor(...bg);pdf.rect(0,0,W,H,'F');};
+  const box=(x,y,w,h)=>{pdf.setFillColor(...card);pdf.setDrawColor(...line);pdf.roundedRect(x,y,w,h,3,3,'FD');};
+  const txt=(s,x,y,size=8,color=white,bold=false)=>{pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color);pdf.text(String(s),x,y);};
+  const foot=()=>{pdf.setDrawColor(...line);pdf.line(10,H-12,W-10,H-12);txt('PERSONAL REPORT  •  '+person.toUpperCase()+'  •  DAILY DSA TRACKER',10,H-7,6,muted);};
+  const monthName=today.toLocaleDateString(undefined,{month:'long',year:'numeric'}).toUpperCase();
+  paint();
+  txt('DAILY DSA TRACKER: MONTHLY REPORT',10,18,16,white,true);
+  txt(monthName+'  •  PERSONAL PROGRESS & CONSISTENCY OVERVIEW',10,25,8,muted);
+  pdf.setFillColor(42,62,82);pdf.roundedRect(10,30,W-20,8,2,2,'F');
+  txt(person.toUpperCase()+'  •  PERSONAL REPORT',W/2,35.3,7,white,true);
+  const cw=(W-29)/2;
+  const metric=(x,y,k,v,d)=>{box(x,y,cw,27);txt(k.toUpperCase(),x+4,y+7,6,muted,true);txt(v,x+4,y+18,17,cyan,true);txt(d,x+4,y+23,6,muted);};
+  metric(10,44,'Consistency',Math.round(active/Math.max(days,1)*100)+'%',active+'/'+days+' days active');
+  metric(19+cw,44,'Study hours',hours+' hrs',(active?(hours/active).toFixed(1):'0.0')+' hrs per active day');
+  metric(10,75,'Sessions',monthRows.length,'Sessions logged this month');
+  metric(19+cw,75,'Current streak',stats.streak+' days','Consecutive logged days');
+  box(10,109,W-20,76);txt('MONTHLY ACTIVITY HEATMAP  •  '+monthName,14,117,9,white,true);
+  const gx=14,gy=127,gap=1.5,cellW=(W-28-gap*6)/7,cellH=7.2;
+  ['MON','TUE','WED','THU','FRI','SAT','SUN'].forEach((d,i)=>txt(d,gx+i*(cellW+gap)+cellW/2,124,5.5,muted));
+  const offset=(monthStart.getDay()+6)%7;
+  for(let day=1;day<=monthDays;day++){
+    const idx=offset+day-1,col=idx%7,row=Math.floor(idx/7),key=dateKey(new Date(year,month,day));
+    const h=monthRows.filter(r=>r.study_date===key).reduce((n,r)=>n+hoursFor(r),0);
+    const color=h===0?[38,52,70]:h<=2?[29,104,101]:h<=4?[20,151,125]:green;
+    const x=gx+col*(cellW+gap),y=gy+row*(cellH+1.1);
+    pdf.setFillColor(...color);pdf.roundedRect(x,y,cellW,cellH,1,1,'F');txt(day,x+cellW/2,y+4.8,6.5,white,false);
+  }
+  txt('Cell intensity represents your logged study hours per day.',14,181,5.7,muted);
+  const tableY=192, tableH=Math.max(43,18+topicRows.length*8);
+  box(10,tableY,W-20,tableH);txt('TOPIC BREAKDOWN & STUDY DISTRIBUTION',14,tableY+8,9,white,true);
+  txt('TOPIC',14,tableY+16,5.8,muted,true);txt('SESSIONS',105,tableY+16,5.8,muted,true);txt('HOURS',137,tableY+16,5.8,muted,true);txt('LAST STUDIED',164,tableY+16,5.8,muted,true);
+  pdf.setDrawColor(...line);pdf.line(14,tableY+18,W-14,tableY+18);
+  let ty=tableY+25;
+  if(!topicRows.length)txt('No study sessions logged this month.',14,ty,7,muted);
+  topicRows.forEach(([name,v])=>{
+    if(ty>H-18){foot();pdf.addPage();paint();ty=18;txt('TOPIC BREAKDOWN  •  CONTINUED',14,ty,10,white,true);ty+=10;}
+    const lines=pdf.splitTextToSize(name,86);txt(lines.slice(0,2),14,ty,7,white);txt(v.sessions,105,ty,7,muted);txt(v.hours+' hrs',137,ty,7,cyan);txt(parseDate(v.last).toLocaleDateString(undefined,{day:'2-digit',month:'short'}),164,ty,6.5,muted);ty+=Math.max(8,lines.slice(0,2).length*3.5);
   });
-  const totals = { Samarth:daily.reduce((n,d)=>n+d.samarth,0), Ankita:daily.reduce((n,d)=>n+d.ankita,0) };
-  const pdf = new jsPDF({orientation:'landscape', unit:'mm', format:'a4'});
-  const pageW = pdf.internal.pageSize.getWidth();
-  pdf.setFont('helvetica','bold'); pdf.setFontSize(20); pdf.text('DSA Study Tracker — Monthly Report', 14, 18);
-  pdf.setFont('helvetica','normal'); pdf.setFontSize(10);
-  pdf.text(start.toLocaleDateString() + ' – ' + end.toLocaleDateString() + '  |  Last 30 days', 14, 25);
-  pdf.setFontSize(11); pdf.setFont('helvetica','bold');
-  pdf.text('Samarth: ' + totals.Samarth + ' hrs', 14, 34);
-  pdf.text('Ankita: ' + totals.Ankita + ' hrs', 75, 34);
-  pdf.text('Combined: ' + (totals.Samarth + totals.Ankita) + ' hrs', 136, 34);
-  const x0=18, yBase=105, chartW=pageW-36, chartH=58, groupW=chartW/30;
-  const maxH=Math.max(2,...daily.map(d=>Math.max(d.samarth,d.ankita)));
-  pdf.setDrawColor(210); pdf.line(x0,yBase,x0+chartW,yBase);
-  for(let tick=1;tick<=4;tick++){ const y=yBase-chartH*tick/4; pdf.setDrawColor(232); pdf.line(x0,y,x0+chartW,y); pdf.setFontSize(7); pdf.setTextColor(100); pdf.text(String(Math.ceil(maxH*tick/4))+'h',x0-5,y+1,{align:'right'}); }
-  daily.forEach((d,i)=>{
-    const gx=x0+i*groupW; const bw=Math.max(1.05,groupW*0.34);
-    const h1=d.samarth/maxH*chartH, h2=d.ankita/maxH*chartH;
-    pdf.setFillColor(107,144,113); pdf.rect(gx+groupW*0.12,yBase-h1,bw,h1,'F');
-    pdf.setFillColor(90,112,140); pdf.rect(gx+groupW*0.55,yBase-h2,bw,h2,'F');
-    if(i%3===0 || i===29){ pdf.setFontSize(6.5); pdf.setTextColor(75); pdf.text(d.date.toLocaleDateString(undefined,{day:'numeric',month:'short'}),gx+groupW/2,yBase+5,{align:'center'}); }
+  foot();
+  pdf.addPage();paint();txt('STUDY LOG & PERSONAL NOTES',10,18,15,white,true);txt(monthName+'  •  '+person+'  •  '+monthRows.length+' sessions',10,25,8,muted);
+  let y=36;
+  [...monthRows].sort((a,b)=>b.study_date.localeCompare(a.study_date)).forEach(r=>{
+    const note=(r.notes||'').trim(), lines=note?pdf.splitTextToSize(note,W-40):[], h=note?Math.max(25,19+Math.min(lines.length,5)*3.5):21;
+    if(y+h>H-18){foot();pdf.addPage();paint();y=18;txt('STUDY LOG  •  CONTINUED',10,y,12,white,true);y+=12;}
+    box(10,y,W-20,h);txt(parseDate(r.study_date).toLocaleDateString(undefined,{day:'2-digit',month:'short'})+'  •  '+(r.topic||'Unspecified topic'),14,y+8,8,white,true);
+    txt(hoursFor(r)+' hrs  •  '+(r.slots||[]).join(', '),14,y+14,6.5,cyan);
+    if(lines.length)txt(lines.slice(0,5),14,y+20,6.5,muted);
+    y+=h+3;
   });
-  pdf.setFontSize(8); pdf.setTextColor(107,144,113); pdf.text('■ Samarth', pageW-65, 25);
-  pdf.setTextColor(90,112,140); pdf.text('■ Ankita', pageW-32, 25);
-  let y=122;
-  pdf.setFont('helvetica','bold'); pdf.setFontSize(13); pdf.setTextColor(30); pdf.text('Topics covered',14,y); y+=8;
-  pdf.setFont('helvetica','normal'); pdf.setFontSize(9);
-  if(!reportRows.length){ pdf.text('No study sessions were logged during this period.',14,y); }
-  reportRows.sort((a,b)=>a.study_date.localeCompare(b.study_date) || a.person.localeCompare(b.person)).forEach(r=>{
-    const line = prettyDate(r.study_date) + '  |  ' + r.person + '  |  ' + r.topic + '  |  ' + hoursFor(r) + ' hrs';
-    const wrapped=pdf.splitTextToSize(line,pageW-28);
-    if(y+wrapped.length*5>190){ pdf.addPage(); y=18; pdf.setFont('helvetica','bold'); pdf.setFontSize(13); pdf.text('Topics covered (continued)',14,y); y+=8; pdf.setFont('helvetica','normal'); pdf.setFontSize(9); }
-    pdf.text(wrapped,14,y); y+=wrapped.length*5+2;
-  });
-  pdf.save('DSA-monthly-report-' + endKey + '.pdf');
+  foot();
+  pdf.save('DSA-monthly-report-'+person.toLowerCase()+'-'+dateKey(today)+'.pdf');
 }
 function overlapMessage(slots) {
   if (slots.includes('M1') && slots.includes('M2')) return 'M1 and M2 overlap from 10:00–11:00 AM.';
@@ -502,7 +520,7 @@ export default function App() {
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
     {notice && <div className="session-toast" role="status" aria-live="polite"><span className="session-toast-icon"><Check size={16}/></span><span className="session-toast-message">{notice}</span><button className="session-toast-close" aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={15}/></button></div>}
 
-    <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
+    <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today,loginPerson)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
       <StatCard name="Samarth" stats={stats.Samarth} accent="samarth"/>
       <StatCard name="Ankita" stats={stats.Ankita} accent="ankita"/>
