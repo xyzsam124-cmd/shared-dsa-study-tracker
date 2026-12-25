@@ -131,7 +131,7 @@ footer{display:flex;justify-content:space-between;margin-top:35px;padding-top:17
 
 /* Shared workspace passphrase screen */
 .login-screen {
-  filter: contrast(1.06) brightness(0.96);
+  filter: none;
 }
 
 
@@ -486,7 +486,7 @@ footer{border-top-color:rgba(255,255,255,.16)}
   background:url('./ny%20wallpaper.jpg') center/cover no-repeat fixed;
 }
 .login-screen::before{
-  background:linear-gradient(180deg,rgba(10,10,12,.30),rgba(8,8,10,.58));
+  background:linear-gradient(180deg,rgba(10,10,12,.12),rgba(8,8,10,.24));
 }
 .login-topbar{color:#F5F5F7;background:rgba(12,12,14,.28);border-bottom-color:rgba(255,255,255,.10)}
 .login-card{
