@@ -1178,7 +1178,7 @@ export default function App() {
           {PEOPLE.map(person=>{
             const completed=stats[person].week;
             const remaining=Math.max(0,16-completed);
-            const daysLeft=Math.max(1,7-today.getDay());
+            const daysLeft=today.getDay()===0?1:8-today.getDay();
             const pace=remaining/daysLeft;
             const percent=Math.min(100,Math.round(completed/16*100));
             const dailyTotals=Array.from({length:7},(_,i)=>{
@@ -1208,7 +1208,7 @@ export default function App() {
               </div>;
             })}
           </div>
-          <div className="countdown-stretch-note">Both on track to hit combined target with remaining sessions.</div>
+          <div className="countdown-stretch-note">{PEOPLE.every(person=>Math.max(0,16-stats[person].week)===0 || Math.max(0,16-stats[person].week)/(today.getDay()===0?1:8-today.getDay())<=2)?"Both on track to hit their targets with remaining sessions.":"The remaining sessions can still close the gap."}</div>
         </div>
       </div>
     </section>
