@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { jsPDF } from 'jspdf';
 import {
   Activity, CalendarDays, Clock3, Flame, Pencil, Plus, Trash2,
-  BookOpen, ChevronDown, ChevronUp, RefreshCw, AlertTriangle,
+  BookOpen, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RefreshCw, AlertTriangle,
   Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole,
   MessageCircle, Send, Code2, Copy, Image as ImageIcon
 } from 'lucide-react';
@@ -980,6 +980,9 @@ export default function App() {
   const [notice,setNotice] = useState('');
   const [editing,setEditing] = useState(null);
   const [showSettings,setShowSettings] = useState(false);
+  const [logWeekStart,setLogWeekStart] = useState(()=>startOfWeek(today));
+  const [selectedLogDay,setSelectedLogDay] = useState('');
+  const [showAllLogEntries,setShowAllLogEntries] = useState(false);
   const [saving,setSaving] = useState(false);
   const [messages,setMessages] = useState([]);
   const [messageDraft,setMessageDraft] = useState('');
@@ -1121,6 +1124,24 @@ export default function App() {
     if (error) setError(error.message); else { setNotice('Entry deleted.'); await loadRows(); }
   }
   const grouped = rows.reduce((acc,row)=>{ (acc[row.study_date] ||= []).push(row); return acc; },{});
+
+  const weekDays = Array.from({length:7},(_,index)=>{
+    const day=addDays(logWeekStart,index);
+    const key=dateKey(day);
+    return {date:day,key,entries:grouped[key]||[]};
+  });
+  const logMonthLabel = addDays(logWeekStart,3).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  function renderDayEntries(day) {
+    const dayRows=grouped[day]||[];
+    return <section className="day-group" key={day}>
+      <div className="day-heading"><CalendarDays size={16}/><strong>{prettyDate(day)}</strong><span>{dayRows.reduce((sum,row)=>sum+hoursFor(row),0)} total hrs logged</span></div>
+      {dayRows.map(row=><article className="log-entry" key={row.id}>
+        <div className={`avatar ${row.person==='Samarth'?'samarth':'ankita'}`}>{row.person[0]}</div>
+        <div className="entry-main"><div className="entry-top"><strong>{row.person}</strong><span className="entry-hours">{hoursFor(row)} hrs</span></div><div className="entry-topic">{row.topic}</div><div className="entry-slots">{(row.slots||[]).map(slot=><span key={slot}>{slot}</span>)}</div>{row.notes&&<p className="entry-notes">{row.notes}</p>}</div>
+        {row.person===person&&<div className="entry-actions"><button className="icon-btn" title="Edit your entry" onClick={()=>startEdit(row)}><Pencil size={15}/></button><button className="icon-btn danger-icon" title="Delete entry" onClick={()=>deleteEntry(row.id)}><Trash2 size={15}/></button></div>}
+      </article>)}
+    </section>;
+  }
 
   if (!unlocked) return <LoginScreen onUnlock={unlockDashboard}/>;
 
@@ -1348,16 +1369,36 @@ export default function App() {
     </details>
 
     <section className="section-head activity-heading"><div><div className="eyebrow">SHARED HISTORY</div><h3>Study log</h3><p>All entries, grouped by date. Switch your name above to edit your own entries.</p></div></section>
+    <section className="study-calendar panel">
+      <div className="study-calendar-top">
+        <div className="study-month-nav">
+          <button type="button" aria-label="Previous week" onClick={()=>{setLogWeekStart(value=>addDays(value,-7));setSelectedLogDay('');}}><ChevronLeft size={18}/></button>
+          <strong>{logMonthLabel}</strong>
+          <button type="button" aria-label="Next week" onClick={()=>{setLogWeekStart(value=>addDays(value,7));setSelectedLogDay('');}}><ChevronRight size={18}/></button>
+        </div>
+        <button type="button" className="calendar-toggle" onClick={()=>{setShowAllLogEntries(value=>!value);setSelectedLogDay('');}}>
+          <CalendarDays size={15}/>{showAllLogEntries?'Close':'Calendar'}
+        </button>
+      </div>
+      <div className="study-week-scroll">
+        <div className="study-week-grid">
+          {weekDays.map(({date:day,key,entries})=>{
+            const summaries=PEOPLE.map(name=>{
+              const hours=entries.filter(row=>row.person===name).reduce((sum,row)=>sum+hoursFor(row),0);
+              return hours?{name,hours}:null;
+            }).filter(Boolean);
+            return <button type="button" key={key} className={`study-day-tile ${entries.length?'has-study':''} ${selectedLogDay===key?'selected':''}`} onClick={()=>{setShowAllLogEntries(false);setSelectedLogDay(value=>value===key?'':key);}}>
+              <strong>{day.toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</strong>
+              <span className="study-day-summaries">{summaries.length?summaries.map(item=><span key={item.name}>{item.name} · {item.hours} {item.hours===1?'hr':'hrs'}</span>):<span className="study-day-empty"> </span>}</span>
+            </button>;
+          })}
+        </div>
+      </div>
+    </section>
     <div className="shared-log">
       {loading?<div className="empty-state">Loading study history…</div>:Object.keys(grouped).length===0?<div className="empty-state"><NotebookPen size={25}/><strong>No sessions logged yet</strong><span>Your first study entry will appear here.</span></div>:
-      Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).map(day=><section className="day-group" key={day}>
-        <div className="day-heading"><CalendarDays size={16}/><strong>{prettyDate(day)}</strong><span>{grouped[day].reduce((s,r)=>s+hoursFor(r),0)} total hrs logged</span></div>
-        {grouped[day].map(row=><article className="log-entry" key={row.id}>
-          <div className={`avatar ${row.person==='Samarth'?'samarth':'ankita'}`}>{row.person[0]}</div>
-          <div className="entry-main"><div className="entry-top"><strong>{row.person}</strong><span className="entry-hours">{hoursFor(row)} hrs</span></div><div className="entry-topic">{row.topic}</div><div className="entry-slots">{(row.slots||[]).map(s=><span key={s}>{s}</span>)}</div>{row.notes&&<p className="entry-notes">{row.notes}</p>}</div>
-          {row.person===person&&<div className="entry-actions"><button className="icon-btn" title="Edit your entry" onClick={()=>startEdit(row)}><Pencil size={15}/></button><button className="icon-btn danger-icon" title="Delete entry" onClick={()=>deleteEntry(row.id)}><Trash2 size={15}/></button></div>}
-        </article>)}
-      </section>)}
+      showAllLogEntries?Object.keys(grouped).sort((a,b)=>b.localeCompare(a)).map(renderDayEntries):
+      selectedLogDay?renderDayEntries(selectedLogDay):null}
     </div>
     <footer><span>DSA STUDY TRACKER</span><span>Built for consistency · 17-week SigmaX roadmap</span></footer>
   </main>;

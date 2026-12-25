@@ -877,3 +877,37 @@ body.wallpaper-crossfading::after{opacity:1}
 .countdown-goal-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#C99A4E,#E2C17D);transition:width .35s ease}
 .countdown-goal-person.ankita .countdown-goal-track i{background:linear-gradient(90deg,#7896B8,#A9C2DE)}
 @media(max-width:520px){.countdown-goal-bars{grid-template-columns:1fr;gap:10px}}
+
+
+/* Compact shared study-log calendar */
+.study-calendar{overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(18,19,21,.78);backdrop-filter:blur(20px) saturate(125%);-webkit-backdrop-filter:blur(20px) saturate(125%);box-shadow:0 14px 38px rgba(0,0,0,.2);color:#f5f2ed}
+.study-calendar-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 22px;border-bottom:1px solid rgba(255,255,255,.12)}
+.study-month-nav{display:flex;align-items:center;gap:13px}
+.study-month-nav strong{font-size:17px;font-weight:750;letter-spacing:-.3px}
+.study-month-nav button,.calendar-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#f2eee8;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;cursor:pointer;transition:background .18s,border-color .18s}
+.study-month-nav button{width:29px;height:29px;padding:0;color:rgba(255,255,255,.7);background:transparent;border-color:transparent}
+.study-month-nav button:hover,.calendar-toggle:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+.calendar-toggle{padding:8px 12px;font-size:12px;font-weight:650}
+.study-week-scroll{overflow-x:auto;padding:15px 18px 18px}
+.study-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px;min-width:700px}
+.study-day-tile{display:flex;min-height:82px;flex-direction:column;align-items:flex-start;gap:9px;padding:14px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.055);color:#f4f1ec;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.study-day-tile:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.25);transform:translateY(-1px)}
+.study-day-tile strong{font-size:13px;font-weight:700;white-space:nowrap}
+.study-day-tile.has-study{border-color:rgba(205,164,98,.72);background:rgba(176,132,69,.12)}
+.study-day-tile.selected{border-color:#d8ad6d;background:rgba(191,146,77,.2);box-shadow:inset 0 0 0 1px rgba(216,173,109,.22)}
+.study-day-summaries{display:flex;flex-direction:column;gap:3px;color:#d9b77e;font-size:10px;line-height:1.35}
+.study-day-summaries span{white-space:nowrap}
+.study-day-empty{min-height:13px}
+.shared-log:empty{display:none}
+.shared-log>.day-group{margin-top:13px;border:1px solid rgba(255,255,255,.13);border-radius:13px;background:rgba(18,19,21,.76);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:hidden}
+.shared-log>.day-group .day-heading{background:rgba(255,255,255,.055);color:#f0ede8;border-bottom-color:rgba(255,255,255,.1)}
+.shared-log>.day-group .day-heading strong{color:#f7f3ed}
+.shared-log>.day-group .day-heading span{color:#c3b9a9}
+.shared-log>.day-group .day-heading svg{color:#d2aa70}
+.shared-log>.day-group .log-entry{border-bottom-color:rgba(255,255,255,.09)}
+.shared-log>.day-group .entry-topic{color:#f2eee8}
+.shared-log>.day-group .entry-hours{color:#d9b77e}
+.shared-log>.day-group .entry-notes{color:#c2c0bb}
+.shared-log>.empty-state{margin-top:12px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(18,19,21,.72);color:#c9c4bb}
+.shared-log>.empty-state strong{color:#f5f1e9}
+@media(max-width:760px){.study-calendar-top{padding:14px}.study-week-scroll{padding:12px}.study-week-grid{gap:9px}.study-day-tile{padding:11px;min-height:76px}.study-month-nav{gap:7px}.study-month-nav strong{font-size:15px}}
