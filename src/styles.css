@@ -639,3 +639,36 @@ body.wallpaper-crossfading::after{opacity:1}
   to{opacity:1;transform:translate(-50%,0)}
 }
 @media(prefers-reduced-motion:reduce){.session-toast{animation:none}}
+
+
+/* DSA Practice Arena entry point */
+.practice-arena-section{
+  width:100%;margin:30px 0 0;padding:20px 22px;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;border:1px solid rgba(255,255,255,.58);
+  border-radius:17px;background:rgba(246,248,250,.48);
+  box-shadow:0 12px 32px rgba(24,34,48,.12),inset 0 1px rgba(255,255,255,.55);
+  backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%);
+}
+.practice-arena-main{display:flex;align-items:center;gap:16px;min-width:0}
+.practice-arena-icon{
+  width:54px;height:54px;display:grid;place-items:center;flex:0 0 auto;
+  border-radius:15px;color:#22cfe0;background:rgba(34,207,224,.10);
+  border:1px solid rgba(34,207,224,.24);
+}
+.practice-arena-copy h3{font:800 19px Manrope;margin:4px 0;color:#182230}
+.practice-arena-copy p{margin:0;color:#596575;font-size:12px;line-height:1.5}
+.practice-topic-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.practice-topic-chips span{
+  padding:5px 10px;border:1px solid rgba(80,105,130,.2);border-radius:999px;
+  background:rgba(255,255,255,.28);color:#425064;font-size:10px;font-weight:650;
+}
+.practice-arena-status{
+  display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:8px 12px;
+  border:1px solid rgba(34,207,224,.25);border-radius:999px;
+  background:rgba(34,207,224,.09);color:#187f8b;font-size:11px;font-weight:750;
+}
+.practice-status-dot{width:7px;height:7px;border-radius:50%;background:#25c6d5;box-shadow:0 0 0 3px rgba(37,198,213,.14)}
+@media(max-width:600px){
+  .practice-arena-section{align-items:flex-start;flex-direction:column;padding:17px}
+  .practice-arena-status{margin-left:70px}
+}
