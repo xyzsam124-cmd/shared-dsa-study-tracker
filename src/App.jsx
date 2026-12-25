@@ -121,26 +121,274 @@ const DSA_QUOTES = [
   "Measure progress by understanding, not only problem counts."
 ];
 
-const PRACTICE_TOPICS = ['Arrays','Strings','Linked Lists','Binary Search','Trees'];
-const PRACTICE_PROBLEMS = [
-  {title:'Two Sum',topic:'Arrays',difficulty:'Easy',slug:'two-sum'},
-  {title:'Best Time to Buy and Sell Stock',topic:'Arrays',difficulty:'Easy',slug:'best-time-to-buy-and-sell-stock'},
-  {title:'Contains Duplicate',topic:'Arrays',difficulty:'Easy',slug:'contains-duplicate'},
-  {title:'Product of Array Except Self',topic:'Arrays',difficulty:'Medium',slug:'product-of-array-except-self'},
-  {title:'3Sum',topic:'Arrays',difficulty:'Medium',slug:'3sum'},
-  {title:'Container With Most Water',topic:'Arrays',difficulty:'Medium',slug:'container-with-most-water'},
-  {title:'Valid Anagram',topic:'Strings',difficulty:'Easy',slug:'valid-anagram'},
-  {title:'Longest Substring Without Repeating Characters',topic:'Strings',difficulty:'Medium',slug:'longest-substring-without-repeating-characters'},
-  {title:'Group Anagrams',topic:'Strings',difficulty:'Medium',slug:'group-anagrams'},
-  {title:'Reverse Linked List',topic:'Linked Lists',difficulty:'Easy',slug:'reverse-linked-list'},
-  {title:'Merge Two Sorted Lists',topic:'Linked Lists',difficulty:'Easy',slug:'merge-two-sorted-lists'},
-  {title:'Linked List Cycle',topic:'Linked Lists',difficulty:'Easy',slug:'linked-list-cycle'},
-  {title:'Binary Search',topic:'Binary Search',difficulty:'Easy',slug:'binary-search'},
-  {title:'Search in Rotated Sorted Array',topic:'Binary Search',difficulty:'Medium',slug:'search-in-rotated-sorted-array'},
-  {title:'Maximum Depth of Binary Tree',topic:'Trees',difficulty:'Easy',slug:'maximum-depth-of-binary-tree'},
-  {title:'Invert Binary Tree',topic:'Trees',difficulty:'Easy',slug:'invert-binary-tree'},
-  {title:'Validate Binary Search Tree',topic:'Trees',difficulty:'Medium',slug:'validate-binary-search-tree'}
-];
+const PRACTICE_RAW = String.raw`Patterns|118|E|Build Pascal's triangle
+Patterns|119|E|Build one row of Pascal's triangle
+Patterns|6|M|Zigzag string conversion
+Arrays|1|E|Pair with target sum
+Arrays|26|E|Remove duplicates from sorted array
+Arrays|27|E|Remove a given value
+Arrays|283|E|Move zeroes to the end
+Arrays|121|E|Best time to buy and sell stock
+Arrays|53|M|Maximum subarray sum
+Arrays|238|M|Product of array except self
+Arrays|189|M|Rotate array
+Arrays|15|M|Triplets that sum to zero
+Arrays|41|H|First missing positive
+2D Arrays|1672|E|Richest customer's wealth
+2D Arrays|867|E|Transpose matrix
+2D Arrays|566|E|Reshape matrix
+2D Arrays|1572|E|Diagonal sum
+2D Arrays|48|M|Rotate image
+2D Arrays|54|M|Spiral traversal
+2D Arrays|59|M|Generate spiral matrix
+2D Arrays|73|M|Set matrix zeroes
+2D Arrays|74|M|Search a fully sorted matrix
+2D Arrays|240|M|Search a row- and column-sorted matrix
+Sorting|88|E|Merge sorted arrays
+Sorting|977|E|Sorted squares
+Sorting|905|E|Sort even numbers first
+Sorting|1122|E|Sort by another array's order
+Sorting|912|M|Sort array
+Sorting|75|M|Sort 0s, 1s and 2s
+Sorting|56|M|Merge intervals
+Sorting|179|M|Form the largest number
+Sorting|147|M|Insertion sort linked list
+Sorting|164|M|Maximum gap in sorted order
+Binary Search|704|E|Find target
+Binary Search|35|E|Insert position
+Binary Search|278|E|First bad version
+Binary Search|69|E|Integer square root
+Binary Search|34|M|First and last position
+Binary Search|33|M|Search rotated array
+Binary Search|153|M|Minimum in rotated array
+Binary Search|162|M|Find peak element
+Binary Search|875|M|Minimum banana eating speed
+Binary Search|4|H|Median of two sorted arrays
+Strings|125|E|Valid palindrome
+Strings|242|E|Valid anagram
+Strings|14|E|Longest common prefix
+Strings|28|E|First occurrence in a string
+Strings|3|M|Longest substring without repeating characters
+Strings|49|M|Group anagrams
+Strings|5|M|Longest palindromic substring
+Strings|151|M|Reverse word order
+Strings|443|M|String compression
+Strings|76|H|Minimum window substring
+Java Collections|349|E|Unique array intersection
+Java Collections|350|E|Intersection with duplicates
+Java Collections|387|E|First unique character
+Java Collections|1656|E|Ordered data stream
+Java Collections|451|M|Sort characters by frequency
+Java Collections|692|M|Top K frequent words
+Java Collections|729|M|Calendar without double booking
+Java Collections|846|M|Group cards into consecutive hands
+Java Collections|981|M|Time-based key-value store
+Java Collections|2336|M|Smallest number in infinite set
+Bit Manipulation|136|E|Single number
+Bit Manipulation|191|E|Count set bits
+Bit Manipulation|231|E|Power of two
+Bit Manipulation|338|E|Bit counts from 0 to n
+Bit Manipulation|268|E|Missing number
+Bit Manipulation|190|E|Reverse bits
+Bit Manipulation|371|M|Add without plus or minus
+Bit Manipulation|137|M|Single number among triples
+Bit Manipulation|201|M|Bitwise AND of range
+Bit Manipulation|260|M|Two unique numbers
+Recursion|509|E|Fibonacci number
+Recursion|326|E|Power of three
+Recursion|342|E|Power of four
+Recursion|344|E|Reverse string
+Recursion|50|M|x raised to power n
+Recursion|779|M|Kth grammar
+Recursion|24|M|Swap linked list pairs
+Recursion|394|M|Decode nested string
+Recursion|390|M|Elimination game
+Recursion|1823|M|Circular game winner
+Backtracking|78|M|All subsets
+Backtracking|90|M|Subsets with duplicates
+Backtracking|46|M|Permutations
+Backtracking|47|M|Unique permutations
+Backtracking|39|M|Combination sum with reuse
+Backtracking|40|M|Combination sum without reuse
+Backtracking|17|M|Phone letter combinations
+Backtracking|22|M|Generate valid parentheses
+Backtracking|79|M|Word search
+Backtracking|51|H|N-Queens
+Divide and Conquer|108|E|Sorted array to balanced BST
+Divide and Conquer|169|E|Majority element
+Divide and Conquer|148|M|Sort linked list
+Divide and Conquer|241|M|All results from parenthesized expression
+Divide and Conquer|427|M|Build quad tree
+Divide and Conquer|654|M|Maximum binary tree
+Divide and Conquer|932|M|Beautiful array
+Divide and Conquer|395|M|Substring with K repeating characters
+Divide and Conquer|23|H|Merge K sorted lists
+Divide and Conquer|493|H|Count reverse pairs
+OOP / Design|1603|E|Parking system
+OOP / Design|705|E|HashSet
+OOP / Design|706|E|HashMap
+OOP / Design|707|M|Design linked list
+OOP / Design|1472|M|Browser history
+OOP / Design|1396|M|Underground travel times
+OOP / Design|380|M|Randomized set
+OOP / Design|146|M|LRU cache
+OOP / Design|355|M|Simple Twitter
+OOP / Design|460|H|LFU cache
+Linked Lists|206|E|Reverse linked list
+Linked Lists|21|E|Merge two sorted lists
+Linked Lists|141|E|Detect cycle
+Linked Lists|876|E|Middle node
+Linked Lists|234|E|Palindrome linked list
+Linked Lists|19|M|Remove Nth node from end
+Linked Lists|2|M|Add two numbers
+Linked Lists|142|M|Find cycle start
+Linked Lists|138|M|Copy random list
+Linked Lists|25|H|Reverse nodes in K groups
+Stacks|20|E|Valid parentheses
+Stacks|496|E|Next greater element
+Stacks|155|M|Min stack
+Stacks|150|M|Evaluate reverse Polish notation
+Stacks|739|M|Daily temperatures
+Stacks|901|M|Stock span
+Stacks|853|M|Car fleets
+Stacks|735|M|Asteroid collision
+Stacks|84|H|Largest histogram rectangle
+Stacks|224|H|Basic calculator
+Queues|232|E|Queue using stacks
+Queues|225|E|Stack using queues
+Queues|933|E|Recent calls
+Queues|1700|E|Students unable to eat lunch
+Queues|2073|E|Time needed to buy tickets
+Queues|622|M|Circular queue
+Queues|641|M|Circular deque
+Queues|649|M|Dota2 senate
+Queues|239|H|Sliding window maximum
+Queues|862|H|Shortest subarray with sum at least K
+Binary Trees|104|E|Maximum depth
+Binary Trees|226|E|Invert tree
+Binary Trees|100|E|Same tree
+Binary Trees|101|E|Symmetric tree
+Binary Trees|94|E|Inorder traversal
+Binary Trees|543|E|Diameter of binary tree
+Binary Trees|102|M|Level order traversal
+Binary Trees|236|M|Lowest common ancestor
+Binary Trees|105|M|Build from preorder and inorder
+Binary Trees|124|H|Maximum path sum
+BST|700|E|Search BST
+BST|938|E|Range sum
+BST|653|E|Pair with target sum
+BST|530|E|Minimum value difference
+BST|701|M|Insert into BST
+BST|450|M|Delete from BST
+BST|98|M|Validate BST
+BST|230|M|Kth smallest
+BST|235|M|Lowest common ancestor
+BST|99|M|Recover swapped nodes
+Heaps|703|E|Kth largest in a stream
+Heaps|1046|E|Last stone weight
+Heaps|215|M|Kth largest in array
+Heaps|347|M|Top K frequent elements
+Heaps|973|M|K closest points
+Heaps|621|M|Task scheduler
+Heaps|767|M|Rearrange so neighbors differ
+Heaps|373|M|K smallest pair sums
+Heaps|295|H|Running median
+Heaps|632|H|Smallest range covering K lists
+Hashing|217|E|Contains duplicate
+Hashing|219|E|Contains nearby duplicate
+Hashing|383|E|Ransom note
+Hashing|205|E|Isomorphic strings
+Hashing|128|M|Longest consecutive sequence
+Hashing|560|M|Subarray sum equals K
+Hashing|525|M|Equal 0s and 1s
+Hashing|454|M|4Sum II
+Hashing|974|M|Subarray sums divisible by K
+Hashing|36|M|Valid Sudoku
+Tries|208|M|Implement trie
+Tries|211|M|Wildcard word search
+Tries|648|M|Replace words
+Tries|677|M|Prefix value sums
+Tries|720|M|Longest buildable word
+Tries|1268|M|Search suggestions
+Tries|421|M|Maximum XOR
+Tries|212|H|Find many words in grid
+Tries|745|H|Prefix and suffix search
+Tries|336|H|Palindrome pairs
+Graphs: BFS/DFS|1971|E|Path exists
+Graphs: BFS/DFS|733|E|Flood fill
+Graphs: BFS/DFS|200|M|Number of islands
+Graphs: BFS/DFS|695|M|Max area of island
+Graphs: BFS/DFS|133|M|Clone graph
+Graphs: BFS/DFS|994|M|Rotting oranges
+Graphs: BFS/DFS|542|M|Nearest zero
+Graphs: BFS/DFS|130|M|Surrounded regions
+Graphs: BFS/DFS|417|M|Pacific Atlantic water flow
+Graphs: BFS/DFS|127|H|Word ladder
+Topological Sort|207|M|Course schedule
+Topological Sort|210|M|Course order
+Topological Sort|310|M|Minimum height trees
+Topological Sort|802|M|Eventual safe nodes
+Topological Sort|1462|M|Prerequisite queries
+Topological Sort|2115|M|Recipes from supplies
+Topological Sort|851|M|Loud and rich
+Topological Sort|1203|H|Sort items by groups
+Topological Sort|2050|H|Minimum time to complete courses
+Topological Sort|2392|H|Build matrix with conditions
+Union Find|547|M|Number of provinces
+Union Find|684|M|Redundant connection
+Union Find|721|M|Accounts merge
+Union Find|947|M|Most stones removed
+Union Find|990|M|Satisfiability of equations
+Union Find|1319|M|Network connections
+Union Find|959|M|Regions cut by slashes
+Union Find|685|H|Redundant directed connection
+Union Find|839|H|Similar string groups
+Union Find|827|H|Making a large island
+Shortest Paths|743|M|Network delay
+Shortest Paths|787|M|Cheapest flight with K stops
+Shortest Paths|1631|M|Minimum effort path
+Shortest Paths|1514|M|Maximum probability path
+Shortest Paths|1334|M|City with fewest reachable neighbors
+Shortest Paths|1976|M|Count shortest routes
+Shortest Paths|1091|M|Shortest path in binary matrix
+Shortest Paths|778|H|Swim in rising water
+Shortest Paths|2290|H|Minimum obstacles to remove
+Shortest Paths|2642|H|Design graph shortest path calculator
+Greedy|455|E|Assign cookies
+Greedy|860|E|Lemonade change
+Greedy|1005|E|Maximize sum after negations
+Greedy|55|M|Jump game
+Greedy|45|M|Jump game II
+Greedy|134|M|Gas station
+Greedy|435|M|Non-overlapping intervals
+Greedy|452|M|Minimum arrows to burst balloons
+Greedy|763|M|Partition labels
+Greedy|135|H|Candy
+Dynamic Programming|70|E|Climbing stairs
+Dynamic Programming|198|M|House robber
+Dynamic Programming|322|M|Coin change
+Dynamic Programming|300|M|Longest increasing subsequence
+Dynamic Programming|62|M|Unique paths
+Dynamic Programming|416|M|Partition equal subset sum
+Dynamic Programming|1143|M|Longest common subsequence
+Dynamic Programming|139|M|Word break
+Dynamic Programming|72|M|Edit distance
+Dynamic Programming|312|H|Burst balloons
+Segment Trees|307|M|Range sum query with updates
+Segment Trees|315|H|Count smaller after self
+Segment Trees|218|H|Skyline problem
+Segment Trees|699|H|Falling squares
+Segment Trees|715|H|Range module
+Segment Trees|732|H|My calendar III
+Segment Trees|2407|H|Longest increasing subsequence II
+Segment Trees|2286|H|Booking concert seats
+Segment Trees|2213|H|Longest repeating character after updates
+Segment Trees|2179|H|Count good triplets`;
+const PRACTICE_PROBLEMS = PRACTICE_RAW.trim().split(/\r?\n/).map(line => {
+  const [topic, number, code, ...context] = line.split('|');
+  return { topic, number, difficulty: ({E:'Easy',M:'Medium',H:'Hard'})[code], context: context.join('|') };
+});
+const PRACTICE_TOPICS = [...new Set(PRACTICE_PROBLEMS.map(problem => problem.topic))];
 
 const PEOPLE = ['Samarth', 'Ankita'];
 const MORNING = ['M1', 'M2', 'M3'];
@@ -347,7 +595,7 @@ function LoginScreen({ onUnlock }) {
 export default function App() {
   const [quoteIndex,setQuoteIndex] = useState(0);
   const [practiceOpen,setPracticeOpen] = useState(false);
-  const [practiceTopic,setPracticeTopic] = useState('Arrays');
+  const [practiceTopic,setPracticeTopic] = useState('Patterns');
   const [practiceDifficulty,setPracticeDifficulty] = useState('All');
   const [wallpaper,setWallpaper] = useState(()=>localStorage.getItem('dsa_tracker_wallpaper') === 'triston' ? 'triston' : 'chicago');
   const [wallpaperReady,setWallpaperReady] = useState(false);
@@ -593,26 +841,31 @@ export default function App() {
         </button>
       </div>
       {practiceOpen && <div className="practice-arena-browser">
-        <div className="practice-filter-label">TOPIC</div>
+        <div className="practice-filter-label">TOPIC · 27 MODULES</div>
         <div className="practice-topic-chips">
           {PRACTICE_TOPICS.map(item=><button type="button" key={item} className={practiceTopic===item?'active':''} onClick={()=>setPracticeTopic(item)}>{item}</button>)}
         </div>
-        <div className="practice-filter-row">
-          <span className="practice-filter-label">DIFFICULTY</span>
-          <div className="practice-difficulty-filters">
-            {['All','Easy','Medium','Hard'].map(level=><button type="button" key={level} className={practiceDifficulty===level?'active':''} onClick={()=>setPracticeDifficulty(level)}>{level}</button>)}
-          </div>
+        <div className="practice-selected-topic">
+          <strong>{practiceTopic}</strong>
+          <span>{PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic).length} curated problems</span>
         </div>
-        <div className="practice-problem-heading"><strong>{practiceTopic}</strong><span>{PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic && (practiceDifficulty==='All'||problem.difficulty===practiceDifficulty)).length} problems</span></div>
-        <div className="practice-problem-list">
-          {PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic && (practiceDifficulty==='All'||problem.difficulty===practiceDifficulty)).map(problem=><a className="practice-problem-row" key={problem.slug} href={`https://leetcode.com/problems/${problem.slug}/`} target="_blank" rel="noreferrer">
-            <span className="practice-problem-name">{problem.title}</span>
-            <span className={`practice-difficulty ${problem.difficulty.toLowerCase()}`}>{problem.difficulty}</span>
-            <ArrowUpRight size={15}/>
-          </a>)}
-          {PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic && (practiceDifficulty==='All'||problem.difficulty===practiceDifficulty)).length===0 && <p className="practice-empty">No {practiceDifficulty} problems in this topic yet.</p>}
-        </div>
-        <p className="practice-arena-footnote">Problems open on LeetCode. In-portal coding and submissions will be a later upgrade.</p>
+        {['Easy','Medium','Hard'].map(level => {
+          const levelProblems = PRACTICE_PROBLEMS.filter(problem=>problem.topic===practiceTopic && problem.difficulty===level);
+          return levelProblems.length ? <section className="practice-difficulty-group" key={level}>
+            <div className="practice-level-heading">
+              <span className={`practice-level-dot ${level.toLowerCase()}`}/>
+              <strong>{level}</strong><span>{levelProblems.length} questions</span>
+            </div>
+            <div className="practice-problem-list">
+              {levelProblems.map(problem=><a className="practice-problem-row" key={problem.topic+'-'+problem.number} href={`https://leetcode.com/problemset/?search=${problem.number}`} target="_blank" rel="noreferrer">
+                <span className="practice-problem-number">#{problem.number}</span>
+                <span className="practice-problem-name">{problem.context}</span>
+                <ArrowUpRight size={15}/>
+              </a>)}
+            </div>
+          </section> : null;
+        })}
+        <p className="practice-arena-footnote">Questions open through LeetCode search using their problem number. In-portal coding and submissions remain a separate future upgrade.</p>
       </div>}
     </section>
 

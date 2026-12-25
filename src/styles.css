@@ -766,3 +766,20 @@ body.wallpaper-crossfading::after{opacity:1}
  .practice-filter-row{align-items:flex-start;flex-direction:column}
  .practice-problem-row{gap:8px}
 }
+
+/* Practice Arena: topic catalogue and grouped difficulty sections */
+.practice-selected-topic{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:20px 0 12px;color:var(--text-primary)}
+.practice-selected-topic strong{font:800 15px Manrope}
+.practice-selected-topic span{font-size:10px;color:var(--text-muted)}
+.practice-difficulty-group{margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.10)}
+.practice-level-heading{display:flex;align-items:center;gap:8px;margin-bottom:9px;color:var(--text-primary)}
+.practice-level-heading strong{font-size:11px}
+.practice-level-heading>span:last-child{font-size:9px;color:var(--text-muted);margin-left:auto}
+.practice-level-dot{width:7px;height:7px;border-radius:50%}
+.practice-level-dot.easy{background:#65D6A1;box-shadow:0 0 0 3px rgba(101,214,161,.12)}
+.practice-level-dot.medium{background:#E8BD6B;box-shadow:0 0 0 3px rgba(232,189,107,.12)}
+.practice-level-dot.hard{background:#F08A8A;box-shadow:0 0 0 3px rgba(240,138,138,.12)}
+.practice-problem-number{flex:0 0 48px;color:var(--text-muted);font-size:10px;font-weight:750;font-variant-numeric:tabular-nums}
+.practice-problem-name{font-weight:600}
+.practice-problem-row>svg{margin-left:auto}
+@media(max-width:600px){.practice-selected-topic{margin-top:16px}.practice-problem-number{flex-basis:42px}}
