@@ -915,7 +915,7 @@ body.wallpaper-crossfading::after{opacity:1}
 /* Focused Days: a fixed fourth column in Samarth's existing stats row. */
 .stat-grid.stat-grid-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stat-grid.stat-grid-four>div{min-width:0}
-.stat-grid .focus-emoji{font-size:14px;line-height:1}
+.stat-grid .focus-emoji{display:inline-block;width:17px;height:14px;font-size:14px;line-height:14px;text-align:center;grid-column:1;grid-row:1;}
 .study-calendar-actions{display:flex;align-items:center;gap:8px}
 .focus-checkin-wrap{position:relative}
 .focus-checkin-menu{position:absolute;right:0;top:calc(100% + 7px);z-index:20;min-width:178px;padding:6px;display:grid;gap:4px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(22,23,25,.96);box-shadow:0 10px 26px rgba(0,0,0,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
