@@ -707,9 +707,10 @@ function getStats(rows, person, today) {
   if (!mine.some(r => r.study_date === todayKey)) cursor = addDays(cursor,-1);
   const loggedDates = new Set(mine.map(r => r.study_date));
   while (loggedDates.has(dateKey(cursor))) { streak++; cursor = addDays(cursor,-1); }
+  const todayRows = mine.filter(r => r.study_date === dateKey(today));
   return {
+    today: todayRows.reduce((s,r)=>s+hoursFor(r),0),
     week: weekRows.reduce((s,r)=>s+hoursFor(r),0),
-    all: mine.reduce((s,r)=>s+hoursFor(r),0),
     days: days.size,
     streak
   };
@@ -865,9 +866,9 @@ function overlapMessage(slots) {
 function StatCard({name,stats,accent}) {
   return <section className="stat-card">
     <div className="stat-head"><span className={`avatar ${accent}`}>{name[0]}</span><strong>{name}</strong><span className="muted tiny">Personal stats</span></div>
-    <div className="week-hours"><strong>{stats.week}</strong><span>hrs this week</span></div>
+    <div className="week-hours"><strong>{stats.today}</strong><span>hrs today</span></div>
     <div className="stat-grid">
-      <div><Clock3/><strong>{stats.all}h</strong><span>All time</span></div>
+      <div><Clock3/><strong>{stats.week}h</strong><span>This week</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
       <div><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
     </div>
