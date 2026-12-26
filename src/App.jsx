@@ -883,6 +883,24 @@ function getFocusedDaysDisplay(checkins,today) {
   }
   return {count,icon:'🌿',mode:'focused'};
 }
+function getWorkoutDaysDisplay(checkins,today) {
+  const byDate=new Map(checkins.map(item=>[item.study_date,item.status]));
+  const todayKey=dateKey(today), yesterdayKey=dateKey(addDays(today,-1));
+  const latestDate=[...byDate.keys()].filter(day=>day<=todayKey).sort().at(-1);
+  let count=0;
+  if (latestDate && (latestDate===todayKey || latestDate===yesterdayKey) && byDate.get(latestDate)==='workout') {
+    let cursor=new Date(`${latestDate}T12:00:00`);
+    while (byDate.get(dateKey(cursor))==='workout') { count++; cursor=addDays(cursor,-1); }
+  }
+  const workoutDates=[...byDate.entries()].filter(([,status])=>status==='workout').map(([day])=>day).sort();
+  const workoutSet=new Set(workoutDates);
+  let run=0,best=0;
+  for (const day of workoutDates) {
+    run=workoutSet.has(dateKey(addDays(parseDate(day),-1)))?run+1:1;
+    best=Math.max(best,run);
+  }
+  return {count,best};
+}
 function StatCard({name,stats,accent,focusedDays,workoutDays}) {
   return <section className="stat-card">
     <div className="stat-head"><span className={`avatar ${accent}`}>{name[0]}</span><strong>{name}</strong><span className="muted tiny">Personal stats</span></div>
@@ -1002,6 +1020,10 @@ export default function App() {
   const [showFocusOptions,setShowFocusOptions] = useState(false);
   const [focusSaving,setFocusSaving] = useState(false);
   const [focusError,setFocusError] = useState('');
+  const [workoutCheckins,setWorkoutCheckins] = useState([]);
+  const [showWorkoutOptions,setShowWorkoutOptions] = useState(false);
+  const [workoutSaving,setWorkoutSaving] = useState(false);
+  const [workoutError,setWorkoutError] = useState('');
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
@@ -1050,6 +1072,21 @@ export default function App() {
     if (error) setFocusError('Could not save today’s check-in. Check the Focused Days SQL setup.');
     else { await loadFocusCheckins(); setShowFocusOptions(false); }
     setFocusSaving(false);
+  }
+  async function loadWorkoutCheckins() {
+    if (!supabase) return;
+    const {data,error}=await supabase.from('workout_checkins').select('study_date,status').order('study_date',{ascending:true});
+    if (error) setWorkoutError('Workout Days needs its Supabase table. Run workout-days-setup.sql in the SQL Editor.');
+    else { setWorkoutCheckins(data||[]); setWorkoutError(''); }
+  }
+  async function saveWorkoutCheckin(status) {
+    if (!supabase || loginPerson!=='Ankita' || workoutSaving) return;
+    setWorkoutSaving(true);
+    setWorkoutError('');
+    const {error}=await supabase.from('workout_checkins').upsert({study_date:dateKey(new Date()),status},{onConflict:'study_date'});
+    if (error) setWorkoutError('Could not save today’s workout check-in. Check the Workout Days SQL setup.');
+    else { await loadWorkoutCheckins(); setShowWorkoutOptions(false); }
+    setWorkoutSaving(false);
   }
   async function loadPracticeSolved() {
     if (!supabase) return;
@@ -1111,13 +1148,16 @@ export default function App() {
     }
   },[chatOpen,messages,loginPerson]);
   useEffect(()=>{ loadRows(); },[]);
-  useEffect(()=>{ loadFocusCheckins(); },[]);
+  useEffect(()=>{ loadFocusCheckins(); loadWorkoutCheckins(); },[]);
   useEffect(()=>{
     if (!supabase) return;
     const channel=supabase.channel('focused-days-live')
       .on('postgres_changes',{event:'*',schema:'public',table:'focus_checkins'},()=>loadFocusCheckins())
       .subscribe();
-    return ()=>{supabase.removeChannel(channel);};
+    const workoutChannel=supabase.channel('workout-days-live')
+      .on('postgres_changes',{event:'*',schema:'public',table:'workout_checkins'},()=>loadWorkoutCheckins())
+      .subscribe();
+    return ()=>{supabase.removeChannel(channel);supabase.removeChannel(workoutChannel);};
   },[]);
   useEffect(()=>{
     if (!unlocked || !supabase) return;
@@ -1146,6 +1186,8 @@ export default function App() {
   const stats = useMemo(()=>Object.fromEntries(PEOPLE.map(p=>[p,getStats(rows,p,today)])),[rows,today]);
   const focusedDays = useMemo(()=>getFocusedDaysDisplay(focusCheckins,new Date()),[focusCheckins]);
   const todayFocusStatus = focusCheckins.find(item=>item.study_date===dateKey(new Date()))?.status || '';
+  const workoutDays = useMemo(()=>getWorkoutDaysDisplay(workoutCheckins,new Date()),[workoutCheckins]);
+  const todayWorkoutStatus = workoutCheckins.find(item=>item.study_date===dateKey(new Date()))?.status || '';
   const weekChart = useMemo(()=>makeWeekChartData(rows,today),[rows,today]);
   const topics = ROADMAP.map(([week,name])=>({label:`${week} · ${name}`,value:name}));
 
@@ -1215,12 +1257,13 @@ export default function App() {
 
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
     {focusError && <div className="alert error"><AlertTriangle size={17}/>{focusError}</div>}
+    {workoutError && <div className="alert error"><AlertTriangle size={17}/>{workoutError}</div>}
     {notice && <div className="session-toast" role="status" aria-live="polite"><span className="session-toast-icon"><Check size={16}/></span><span className="session-toast-message">{notice}</span><button className="session-toast-close" aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={15}/></button></div>}
 
     <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today,loginPerson,practiceSolved)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
       <StatCard name="Samarth" stats={stats.Samarth} accent="samarth" focusedDays={focusedDays}/>
-      <StatCard name="Ankita" stats={stats.Ankita} accent="ankita" focusedDays={focusedDays}/>
+      <StatCard name="Ankita" stats={stats.Ankita} accent="ankita" workoutDays={workoutDays}/>
     </div>
 
     <section className="charts-grid">
@@ -1439,6 +1482,15 @@ export default function App() {
               <button type="button" className={todayFocusStatus==='unfocused'?'selected':''} onClick={()=>saveFocusCheckin('unfocused')}>Not focused today</button>
             </div>}
           </div>}
+          {loginPerson==='Ankita'&&<div className="focus-checkin-wrap">
+            <button type="button" className="calendar-toggle" onClick={()=>setShowWorkoutOptions(value=>!value)} disabled={workoutSaving}>
+              <Dumbbell size={15}/>{workoutSaving?'Saving…':'Log workout'}
+            </button>
+            {showWorkoutOptions&&<div className="focus-checkin-menu">
+              <button type="button" className={todayWorkoutStatus==='workout'?'selected':''} onClick={()=>saveWorkoutCheckin('workout')}>🏋️ Worked out today</button>
+              <button type="button" className={todayWorkoutStatus==='rest'?'selected':''} onClick={()=>saveWorkoutCheckin('rest')}>Rest day</button>
+            </div>}
+          </div>}
           <button type="button" className="calendar-toggle" onClick={()=>{setShowAllLogEntries(value=>!value);setSelectedLogDay('');}}>
             <CalendarDays size={15}/>{showAllLogEntries?'Close':'Calendar'}
           </button>
@@ -1451,9 +1503,11 @@ export default function App() {
               const hours=entries.filter(row=>row.person===name).reduce((sum,row)=>sum+hoursFor(row),0);
               return hours?{name,hours}:null;
             }).filter(Boolean);
-            return <button type="button" key={key} className={`study-day-tile ${entries.length?'has-study':''} ${selectedLogDay===key?'selected':''}`} onClick={()=>{setShowAllLogEntries(false);setSelectedLogDay(value=>value===key?'':key);}}>
+            const workoutLogged=workoutCheckins.some(item=>item.study_date===key&&item.status==='workout');
+            return <button type="button" key={key} className={`study-day-tile ${entries.length?'has-study':''} ${workoutLogged?'has-workout':''} ${selectedLogDay===key?'selected':''}`} onClick={()=>{setShowAllLogEntries(false);setSelectedLogDay(value=>value===key?'':key);}}>
               <strong>{day.toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</strong>
               <span className="study-day-summaries">{summaries.length?summaries.map(item=><span key={item.name}>{item.name} · {item.hours} {item.hours===1?'hr':'hrs'}</span>):<span className="study-day-empty"> </span>}</span>
+              {workoutLogged&&<span className="workout-calendar-marker">🏋️ Ankita · Workout</span>}
             </button>;
           })}
         </div>
