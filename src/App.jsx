@@ -863,14 +863,35 @@ function overlapMessage(slots) {
   if (slots.includes('M2') && slots.includes('M3')) return 'M2 and M3 overlap from 11:00 AM–12:00 PM.';
   return '';
 }
-function StatCard({name,stats,accent}) {
+function getFocusedDaysDisplay(checkins,today) {
+  const byDate=new Map(checkins.map(item=>[item.study_date,item.status]));
+  const todayKey=dateKey(today);
+  const latestDate=[...byDate.keys()].filter(day=>day<=todayKey).sort().at(-1);
+  if (!latestDate) return {count:0,icon:'🌿',mode:'focused'};
+  const yesterdayKey=dateKey(addDays(today,-1));
+  if (latestDate!==todayKey && latestDate!==yesterdayKey) return {count:0,icon:'🌿',mode:'focused'};
+  const latestStatus=byDate.get(latestDate);
+  let count=0;
+  let cursor=new Date(`${latestDate}T12:00:00`);
+  while (byDate.get(dateKey(cursor))===latestStatus) {
+    count++;
+    cursor=addDays(cursor,-1);
+  }
+  if (latestStatus==='unfocused') {
+    if (count<2) return {count:0,icon:'🌿',mode:'focused'};
+    return {count:count-1,icon:'🚨',mode:'unfocused'};
+  }
+  return {count,icon:'🌿',mode:'focused'};
+}
+function StatCard({name,stats,accent,focusedDays}) {
   return <section className="stat-card">
     <div className="stat-head"><span className={`avatar ${accent}`}>{name[0]}</span><strong>{name}</strong><span className="muted tiny">Personal stats</span></div>
     <div className="week-hours"><strong>{stats.today}</strong><span>hrs today</span></div>
-    <div className="stat-grid">
+    <div className={`stat-grid ${name==='Samarth'?'stat-grid-four':''}`}>
       <div><Clock3/><strong>{stats.week}h</strong><span>This week</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
       <div><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
+      {name==='Samarth'&&<div><span className="focus-emoji" role="img" aria-label={focusedDays.mode==='unfocused'?'siren':'focused'}>{focusedDays.icon}</span><strong>{focusedDays.count}</strong><span>Focused days</span></div>}
     </div>
   </section>;
 }
@@ -976,6 +997,10 @@ export default function App() {
   const [notes,setNotes] = useState('');
   const [customTopic,setCustomTopic] = useState('');
   const [rows,setRows] = useState([]);
+  const [focusCheckins,setFocusCheckins] = useState([]);
+  const [showFocusOptions,setShowFocusOptions] = useState(false);
+  const [focusSaving,setFocusSaving] = useState(false);
+  const [focusError,setFocusError] = useState('');
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
@@ -1009,6 +1034,21 @@ export default function App() {
     const {data,error} = await supabase.from('study_logs').select('*').order('study_date',{ascending:false}).order('created_at',{ascending:false});
     if (error) setError(error.message); else { setRows(data || []); setError(''); }
     setLoading(false);
+  }
+  async function loadFocusCheckins() {
+    if (!supabase) return;
+    const {data,error}=await supabase.from('focus_checkins').select('study_date,status').order('study_date',{ascending:true});
+    if (error) setFocusError('Focused Days needs its Supabase table. Run focused-days-setup.sql in the SQL Editor.');
+    else { setFocusCheckins(data||[]); setFocusError(''); }
+  }
+  async function saveFocusCheckin(status) {
+    if (!supabase || loginPerson!=='Samarth' || focusSaving) return;
+    setFocusSaving(true);
+    setFocusError('');
+    const {error}=await supabase.from('focus_checkins').upsert({study_date:dateKey(new Date()),status},{onConflict:'study_date'});
+    if (error) setFocusError('Could not save today’s check-in. Check the Focused Days SQL setup.');
+    else { await loadFocusCheckins(); setShowFocusOptions(false); }
+    setFocusSaving(false);
   }
   async function loadPracticeSolved() {
     if (!supabase) return;
@@ -1070,6 +1110,14 @@ export default function App() {
     }
   },[chatOpen,messages,loginPerson]);
   useEffect(()=>{ loadRows(); },[]);
+  useEffect(()=>{ loadFocusCheckins(); },[]);
+  useEffect(()=>{
+    if (!supabase) return;
+    const channel=supabase.channel('focused-days-live')
+      .on('postgres_changes',{event:'*',schema:'public',table:'focus_checkins'},()=>loadFocusCheckins())
+      .subscribe();
+    return ()=>{supabase.removeChannel(channel);};
+  },[]);
   useEffect(()=>{
     if (!unlocked || !supabase) return;
     loadPracticeSolved();
@@ -1095,6 +1143,8 @@ export default function App() {
   const chosenTopic = customTopic.trim() || topic.trim();
   const conflict = overlapMessage(slots);
   const stats = useMemo(()=>Object.fromEntries(PEOPLE.map(p=>[p,getStats(rows,p,today)])),[rows,today]);
+  const focusedDays = useMemo(()=>getFocusedDaysDisplay(focusCheckins,new Date()),[focusCheckins]);
+  const todayFocusStatus = focusCheckins.find(item=>item.study_date===dateKey(new Date()))?.status || '';
   const weekChart = useMemo(()=>makeWeekChartData(rows,today),[rows,today]);
   const topics = ROADMAP.map(([week,name])=>({label:`${week} · ${name}`,value:name}));
 
@@ -1163,12 +1213,13 @@ export default function App() {
     </section>
 
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
+    {focusError && <div className="alert error"><AlertTriangle size={17}/>{focusError}</div>}
     {notice && <div className="session-toast" role="status" aria-live="polite"><span className="session-toast-icon"><Check size={16}/></span><span className="session-toast-message">{notice}</span><button className="session-toast-close" aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={15}/></button></div>}
 
     <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today,loginPerson,practiceSolved)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
-      <StatCard name="Samarth" stats={stats.Samarth} accent="samarth"/>
-      <StatCard name="Ankita" stats={stats.Ankita} accent="ankita"/>
+      <StatCard name="Samarth" stats={stats.Samarth} accent="samarth" focusedDays={focusedDays}/>
+      <StatCard name="Ankita" stats={stats.Ankita} accent="ankita" focusedDays={focusedDays}/>
     </div>
 
     <section className="charts-grid">
@@ -1377,9 +1428,20 @@ export default function App() {
           <strong>{logMonthLabel}</strong>
           <button type="button" aria-label="Next week" onClick={()=>{setLogWeekStart(value=>addDays(value,7));setSelectedLogDay('');}}><ChevronRight size={18}/></button>
         </div>
-        <button type="button" className="calendar-toggle" onClick={()=>{setShowAllLogEntries(value=>!value);setSelectedLogDay('');}}>
-          <CalendarDays size={15}/>{showAllLogEntries?'Close':'Calendar'}
-        </button>
+        <div className="study-calendar-actions">
+          {loginPerson==='Samarth'&&<div className="focus-checkin-wrap">
+            <button type="button" className="calendar-toggle" onClick={()=>setShowFocusOptions(value=>!value)} disabled={focusSaving}>
+              <Activity size={15}/>{focusSaving?'Saving…':'Log focus'}
+            </button>
+            {showFocusOptions&&<div className="focus-checkin-menu">
+              <button type="button" className={todayFocusStatus==='focused'?'selected':''} onClick={()=>saveFocusCheckin('focused')}>🌿 Focused today</button>
+              <button type="button" className={todayFocusStatus==='unfocused'?'selected':''} onClick={()=>saveFocusCheckin('unfocused')}>Not focused today</button>
+            </div>}
+          </div>}
+          <button type="button" className="calendar-toggle" onClick={()=>{setShowAllLogEntries(value=>!value);setSelectedLogDay('');}}>
+            <CalendarDays size={15}/>{showAllLogEntries?'Close':'Calendar'}
+          </button>
+        </div>
       </div>
       <div className="study-week-scroll">
         <div className="study-week-grid">
