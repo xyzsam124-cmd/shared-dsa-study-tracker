@@ -888,15 +888,18 @@ function StatCard({name,stats,accent,focusDisplay,focusToday,onFocusCheckin,canE
       <div><Clock3/><strong>{stats.week}h</strong><span>This week</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
       <div className="streak-stat">
-        <div className="streak-current"><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
-        {name==='Samarth'&&<>
-          <div className="focus-inline"><span role="img" aria-label={focusDisplay.mode==='unfocused'?'siren':'focused'}>{focusDisplay.icon}</span><strong>{focusDisplay.count}</strong><span>Focused days</span></div>
-          {canEditFocus&&<div className="focus-days-actions">
-            <button type="button" className={focusToday==='focused'?'active':''} onClick={()=>onFocusCheckin('focused')}>Focused</button>
-            <button type="button" className={focusToday==='unfocused'?'active':''} onClick={()=>onFocusCheckin('unfocused')}>Not</button>
-          </div>}
-        </>}
+        <div className="streak-current"><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong></div>
+        <span className="stat-caption">Current streak</span>
       </div>
+      {name==='Samarth'&&<div className="focus-stat">
+        <div className="focus-inline"><span role="img" aria-label={focusDisplay.mode==='unfocused'?'siren':'focused'}>{focusDisplay.icon}</span><strong>{focusDisplay.count}</strong>
+          {canEditFocus&&<span className="focus-quick-actions">
+            <button type="button" aria-label="Mark focused today" title="Focused today" className={focusToday==='focused'?'active':''} onClick={()=>onFocusCheckin('focused')}>✓</button>
+            <button type="button" aria-label="Mark not focused today" title="Not focused today" className={focusToday==='unfocused'?'active':''} onClick={()=>onFocusCheckin('unfocused')}>×</button>
+          </span>}
+        </div>
+        <span className="stat-caption">Focused days</span>
+      </div>}
     </div>
   </section>;
 }
