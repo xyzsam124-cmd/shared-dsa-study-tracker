@@ -875,7 +875,7 @@ function getFocusDisplay(checkins,todayKey) {
     cursor=addDays(cursor,-1);
   }
   if (latestStatus==='unfocused') {
-    if (count<2) return {count:1,icon:'🌿',label:'Focused Days',mode:'focused'};
+    if (count<2) return {count:0,icon:'🌿',label:'Focused Days',mode:'focused'};
     return {count:count-1,icon:'🚨',label:'Focused Days',mode:'unfocused'};
   }
   return {count,icon:'🌿',label:'Focused Days',mode:'focused'};
@@ -887,15 +887,17 @@ function StatCard({name,stats,accent,focusDisplay,focusToday,onFocusCheckin,canE
     <div className="stat-grid">
       <div><Clock3/><strong>{stats.week}h</strong><span>This week</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
-      <div><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
+      <div className="streak-stat">
+        <div className="streak-current"><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
+        {name==='Samarth'&&<>
+          <div className="focus-inline"><span role="img" aria-label={focusDisplay.mode==='unfocused'?'siren':'focused'}>{focusDisplay.icon}</span><strong>{focusDisplay.count}</strong><span>Focused days</span></div>
+          {canEditFocus&&<div className="focus-days-actions">
+            <button type="button" className={focusToday==='focused'?'active':''} onClick={()=>onFocusCheckin('focused')}>Focused</button>
+            <button type="button" className={focusToday==='unfocused'?'active':''} onClick={()=>onFocusCheckin('unfocused')}>Not</button>
+          </div>}
+        </>}
+      </div>
     </div>
-    {name==='Samarth'&&<div className="focus-days-panel">
-      <div className="focus-days-value"><span role="img" aria-label={focusDisplay.mode==='unfocused'?'siren':'focused'}>{focusDisplay.icon}</span><strong>{focusDisplay.count}</strong><span>{focusDisplay.count===1?'day':'days'} · {focusDisplay.label}</span></div>
-      {canEditFocus?<div className="focus-days-actions">
-        <button type="button" className={focusToday==='focused'?'active':''} onClick={()=>onFocusCheckin('focused')}>Focused today</button>
-        <button type="button" className={focusToday==='unfocused'?'active':''} onClick={()=>onFocusCheckin('unfocused')}>Not focused today</button>
-      </div>:<span className="focus-days-readonly">Samarth's daily check-in</span>}
-    </div>}
   </section>;
 }
 

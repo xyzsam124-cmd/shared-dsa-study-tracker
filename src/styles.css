@@ -913,15 +913,13 @@ body.wallpaper-crossfading::after{opacity:1}
 @media(max-width:760px){.study-calendar-top{padding:14px}.study-week-scroll{padding:12px}.study-week-grid{gap:9px}.study-day-tile{padding:11px;min-height:76px}.study-month-nav{gap:7px}.study-month-nav strong{font-size:15px}}
 
 
-/* Samarth's shared Focused Days check-in */
-.focus-days-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding-top:12px;border-top:1px solid rgba(24,34,48,.09);flex-wrap:wrap}
-.focus-days-value{display:flex;align-items:center;gap:7px;color:#26313d}
-.focus-days-value>span:first-child{font-size:17px;line-height:1}
-.focus-days-value strong{font-size:16px;font-weight:800}
-.focus-days-value>span:last-child{font-size:10px;color:#626c78}
-.focus-days-actions{display:flex;gap:6px;flex-wrap:wrap}
-.focus-days-actions button{border:1px solid rgba(90,105,120,.2);background:rgba(255,255,255,.5);color:#58616b;border-radius:7px;padding:6px 8px;font:600 10px 'DM Sans';cursor:pointer;transition:background .15s,border-color .15s}
-.focus-days-actions button:hover{background:rgba(255,255,255,.8);border-color:rgba(90,105,120,.4)}
+/* Focused Days sits inside Samarth's existing streak column. */
+.stat-grid .streak-stat{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0}
+.streak-current,.focus-inline{display:flex;align-items:center;gap:5px;min-width:0}
+.stat-grid .streak-current span:last-child,.stat-grid .focus-inline span:last-child{font-size:10px;color:#626c78;margin:0;white-space:nowrap}
+.stat-grid .focus-inline>span:first-child{font-size:14px;line-height:1}
+.stat-grid .focus-inline strong{font-size:13px}
+.focus-days-actions{display:flex;gap:4px;flex-wrap:nowrap}
+.focus-days-actions button{border:1px solid rgba(90,105,120,.2);background:rgba(255,255,255,.5);color:#58616b;border-radius:6px;padding:3px 5px;font:600 9px 'DM Sans';cursor:pointer;white-space:nowrap}
 .focus-days-actions button.active{background:rgba(91,126,91,.13);border-color:rgba(91,126,91,.38);color:#3f6847}
-.focus-days-readonly{font-size:10px;color:#7a818a}
-@media(max-width:600px){.focus-days-panel{align-items:flex-start}.focus-days-actions{width:100%}.focus-days-actions button{flex:1}}
+@media(max-width:600px){.stat-grid .streak-stat{gap:4px}.focus-days-actions button{padding:3px 4px;font-size:8px}}
