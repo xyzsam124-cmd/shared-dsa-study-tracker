@@ -922,3 +922,10 @@ body.wallpaper-crossfading::after{opacity:1}
 .focus-checkin-menu button{border:0;border-radius:7px;padding:8px 10px;background:transparent;color:#f1eee8;text-align:left;font:600 11px 'DM Sans';cursor:pointer;white-space:nowrap}
 .focus-checkin-menu button:hover,.focus-checkin-menu button.selected{background:rgba(255,255,255,.12)}
 @media(max-width:390px){.stat-grid.stat-grid-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.stat-grid.stat-grid-four div{grid-template-columns:13px 1fr}.stat-grid.stat-grid-four strong{font-size:11px}.stat-grid.stat-grid-four span{font-size:8px}.study-calendar-actions{gap:5px}}
+
+/* Workout Days mirrors the compact fourth-column stats layout. */
+.stat-grid .workout-emoji{display:inline-block;width:17px;height:14px;font-size:14px;line-height:14px;grid-column:1;grid-row:1;color:#7c7472}
+.stat-grid .workout-stat strong{display:flex;align-items:baseline;gap:4px}
+.stat-grid .workout-pb{font-size:8px;font-weight:600;color:#87909b;white-space:nowrap}
+.study-day-tile.has-workout{border-color:rgba(111,145,112,.5)}
+.study-day-tile .workout-calendar-marker{display:block;color:#67866b;font-size:9px;font-weight:700;white-space:nowrap}

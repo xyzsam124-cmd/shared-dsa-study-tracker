@@ -4,7 +4,7 @@ import nightCityWallpaper from './triston-dunn-rfj_wOYQkus-unsplash.jpg';
 import { createClient } from '@supabase/supabase-js';
 import { jsPDF } from 'jspdf';
 import {
-  Activity, CalendarDays, Clock3, Flame, Pencil, Plus, Trash2,
+  Activity, CalendarDays, Clock3, Dumbbell, Flame, Pencil, Plus, Trash2,
   BookOpen, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RefreshCw, AlertTriangle,
   Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole,
   MessageCircle, Send, Code2, Copy, Image as ImageIcon
@@ -883,15 +883,16 @@ function getFocusedDaysDisplay(checkins,today) {
   }
   return {count,icon:'🌿',mode:'focused'};
 }
-function StatCard({name,stats,accent,focusedDays}) {
+function StatCard({name,stats,accent,focusedDays,workoutDays}) {
   return <section className="stat-card">
     <div className="stat-head"><span className={`avatar ${accent}`}>{name[0]}</span><strong>{name}</strong><span className="muted tiny">Personal stats</span></div>
     <div className="week-hours"><strong>{stats.today}</strong><span>hrs today</span></div>
-    <div className={`stat-grid ${name==='Samarth'?'stat-grid-four':''}`}>
+    <div className="stat-grid stat-grid-four">
       <div><Clock3/><strong>{stats.week}h</strong><span>This week</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
       <div><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
       {name==='Samarth'&&<div><span className="focus-emoji" role="img" aria-label={focusedDays.mode==='unfocused'?'siren':'focused'}>{focusedDays.icon}</span><strong>{focusedDays.count}</strong><span>{focusedDays.mode==='unfocused'?'Unfocused days':'Focused days'}</span></div>}
+      {name==='Ankita'&&<div className="workout-stat"><Dumbbell className="workout-emoji"/><strong>{workoutDays.count}<small className="workout-pb">PB {workoutDays.best}</small></strong><span>Workout days</span></div>}
     </div>
   </section>;
 }
