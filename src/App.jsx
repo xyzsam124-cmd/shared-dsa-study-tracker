@@ -863,43 +863,14 @@ function overlapMessage(slots) {
   if (slots.includes('M2') && slots.includes('M3')) return 'M2 and M3 overlap from 11:00 AM–12:00 PM.';
   return '';
 }
-function getFocusDisplay(checkins,todayKey) {
-  const byDate=new Map(checkins.map(item=>[item.study_date,item.status]));
-  const latestDate=[...byDate.keys()].filter(day=>day<=todayKey).sort().at(-1);
-  if (!latestDate) return {count:0,icon:'🌿',label:'Focused Days',mode:'focused'};
-  const latestStatus=byDate.get(latestDate);
-  let count=0;
-  let cursor=parseDate(latestDate);
-  while (byDate.get(dateKey(cursor))===latestStatus) {
-    count++;
-    cursor=addDays(cursor,-1);
-  }
-  if (latestStatus==='unfocused') {
-    if (count<2) return {count:0,icon:'🌿',label:'Focused Days',mode:'focused'};
-    return {count:count-1,icon:'🚨',label:'Focused Days',mode:'unfocused'};
-  }
-  return {count,icon:'🌿',label:'Focused Days',mode:'focused'};
-}
-function StatCard({name,stats,accent,focusDisplay,focusToday,onFocusCheckin,canEditFocus}) {
+function StatCard({name,stats,accent}) {
   return <section className="stat-card">
     <div className="stat-head"><span className={`avatar ${accent}`}>{name[0]}</span><strong>{name}</strong><span className="muted tiny">Personal stats</span></div>
     <div className="week-hours"><strong>{stats.today}</strong><span>hrs today</span></div>
     <div className="stat-grid">
       <div><Clock3/><strong>{stats.week}h</strong><span>This week</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
-      <div className="streak-stat">
-        <div className="streak-current"><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong></div>
-        <span className="stat-caption">Current streak</span>
-      </div>
-      {name==='Samarth'&&<div className="focus-stat">
-        <div className="focus-inline"><span role="img" aria-label={focusDisplay.mode==='unfocused'?'siren':'focused'}>{focusDisplay.icon}</span><strong>{focusDisplay.count}</strong>
-          {canEditFocus&&<span className="focus-quick-actions">
-            <button type="button" aria-label="Mark focused today" title="Focused today" className={focusToday==='focused'?'active':''} onClick={()=>onFocusCheckin('focused')}>✓</button>
-            <button type="button" aria-label="Mark not focused today" title="Not focused today" className={focusToday==='unfocused'?'active':''} onClick={()=>onFocusCheckin('unfocused')}>×</button>
-          </span>}
-        </div>
-        <span className="stat-caption">Focused days</span>
-      </div>}
+      <div><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
     </div>
   </section>;
 }
@@ -1005,9 +976,6 @@ export default function App() {
   const [notes,setNotes] = useState('');
   const [customTopic,setCustomTopic] = useState('');
   const [rows,setRows] = useState([]);
-  const [focusCheckins,setFocusCheckins] = useState([]);
-  const [focusSaving,setFocusSaving] = useState(false);
-  const [focusError,setFocusError] = useState('');
   const [loading,setLoading] = useState(true);
   const [error,setError] = useState('');
   const [notice,setNotice] = useState('');
@@ -1041,21 +1009,6 @@ export default function App() {
     const {data,error} = await supabase.from('study_logs').select('*').order('study_date',{ascending:false}).order('created_at',{ascending:false});
     if (error) setError(error.message); else { setRows(data || []); setError(''); }
     setLoading(false);
-  }
-  async function loadFocusCheckins() {
-    if (!supabase) return;
-    const {data,error} = await supabase.from('focus_checkins').select('study_date,status').order('study_date',{ascending:true});
-    if (error) setFocusError('Focused Days is not set up yet. Run focused-days-setup.sql in Supabase.');
-    else { setFocusCheckins(data||[]); setFocusError(''); }
-  }
-  async function saveFocusCheckin(status) {
-    if (!supabase || loginPerson!=='Samarth' || focusSaving) return;
-    setFocusSaving(true);
-    setFocusError('');
-    const {error}=await supabase.from('focus_checkins').upsert({study_date:dateKey(today),status},{onConflict:'study_date'});
-    if (error) setFocusError('Could not save today’s check-in. Run focused-days-setup.sql in Supabase and try again.');
-    else await loadFocusCheckins();
-    setFocusSaving(false);
   }
   async function loadPracticeSolved() {
     if (!supabase) return;
@@ -1117,12 +1070,6 @@ export default function App() {
     }
   },[chatOpen,messages,loginPerson]);
   useEffect(()=>{ loadRows(); },[]);
-  useEffect(()=>{ loadFocusCheckins(); },[]);
-  useEffect(()=>{
-    if (!supabase) return;
-    const channel=supabase.channel('focus-checkins-live').on('postgres_changes',{event:'*',schema:'public',table:'focus_checkins'},()=>loadFocusCheckins()).subscribe();
-    return ()=>{supabase.removeChannel(channel);};
-  },[]);
   useEffect(()=>{
     if (!unlocked || !supabase) return;
     loadPracticeSolved();
@@ -1148,8 +1095,6 @@ export default function App() {
   const chosenTopic = customTopic.trim() || topic.trim();
   const conflict = overlapMessage(slots);
   const stats = useMemo(()=>Object.fromEntries(PEOPLE.map(p=>[p,getStats(rows,p,today)])),[rows,today]);
-  const focusDisplay = useMemo(()=>getFocusDisplay(focusCheckins,dateKey(today)),[focusCheckins,today]);
-  const focusToday = focusCheckins.find(item=>item.study_date===dateKey(today))?.status || '';
   const weekChart = useMemo(()=>makeWeekChartData(rows,today),[rows,today]);
   const topics = ROADMAP.map(([week,name])=>({label:`${week} · ${name}`,value:name}));
 
@@ -1218,13 +1163,12 @@ export default function App() {
     </section>
 
     {error && <div className="alert error"><AlertTriangle size={17}/>{error}</div>}
-    {focusError && <div className="alert error"><AlertTriangle size={17}/>{focusError}</div>}
     {notice && <div className="session-toast" role="status" aria-live="polite"><span className="session-toast-icon"><Check size={16}/></span><span className="session-toast-message">{notice}</span><button className="session-toast-close" aria-label="Dismiss notification" onClick={()=>setNotice('')}><X size={15}/></button></div>}
 
     <section className="section-head"><div><div className="eyebrow">OVERVIEW</div><h3>Your stats</h3></div><div className="overview-actions"><button className="ghost-btn" onClick={()=>downloadMonthlyReport(rows,today,loginPerson,practiceSolved)} disabled={loading}><NotebookPen size={15}/> Download monthly report PDF</button><button className="ghost-btn" onClick={loadRows}><RefreshCw size={15}/> Refresh</button></div></section>
     <div className="stats-row">
-      <StatCard name="Samarth" stats={stats.Samarth} accent="samarth" focusDisplay={focusDisplay} focusToday={focusToday} onFocusCheckin={saveFocusCheckin} canEditFocus={loginPerson==='Samarth'&&!focusSaving}/>
-      <StatCard name="Ankita" stats={stats.Ankita} accent="ankita" focusDisplay={focusDisplay} focusToday={focusToday} canEditFocus={false}/>
+      <StatCard name="Samarth" stats={stats.Samarth} accent="samarth"/>
+      <StatCard name="Ankita" stats={stats.Ankita} accent="ankita"/>
     </div>
 
     <section className="charts-grid">

@@ -911,17 +911,3 @@ body.wallpaper-crossfading::after{opacity:1}
 .shared-log>.empty-state{margin-top:12px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(18,19,21,.72);color:#c9c4bb}
 .shared-log>.empty-state strong{color:#f5f1e9}
 @media(max-width:760px){.study-calendar-top{padding:14px}.study-week-scroll{padding:12px}.study-week-grid{gap:9px}.study-day-tile{padding:11px;min-height:76px}.study-month-nav{gap:7px}.study-month-nav strong{font-size:15px}}
-
-
-/* Keep all four personal stats in one compact horizontal row. */
-.stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
-.stat-grid>div{min-width:0}
-.stat-grid .streak-stat,.stat-grid .focus-stat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.streak-current,.focus-inline{display:flex;align-items:center;gap:5px;min-width:0;min-height:17px}
-.stat-grid .streak-current strong,.stat-grid .focus-inline strong{font-size:14px}
-.stat-grid .focus-inline>span:first-child{font-size:14px;line-height:1}
-.stat-grid .stat-caption{font-size:10px;color:#626c78;margin:0;white-space:nowrap}
-.focus-quick-actions{display:inline-flex;gap:3px;margin-left:2px}
-.focus-quick-actions button{width:17px;height:17px;padding:0;border:1px solid rgba(90,105,120,.2);border-radius:50%;background:rgba(255,255,255,.45);color:#65717d;font:700 10px 'DM Sans';line-height:15px;cursor:pointer}
-.focus-quick-actions button.active{background:rgba(91,126,91,.15);border-color:rgba(91,126,91,.4);color:#3f6847}
-@media(max-width:600px){.stat-grid{gap:5px}.stat-grid .stat-caption{font-size:9px}.focus-quick-actions{gap:2px}.focus-quick-actions button{width:15px;height:15px;font-size:9px;line-height:13px}}
