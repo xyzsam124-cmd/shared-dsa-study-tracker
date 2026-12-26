@@ -891,7 +891,7 @@ function StatCard({name,stats,accent,focusedDays}) {
       <div><Clock3/><strong>{stats.week}h</strong><span>This week</span></div>
       <div><CalendarDays/><strong>{stats.days}</strong><span>Days logged this week</span></div>
       <div><span className="streak-emoji" role="img" aria-label="fire">🔥</span><strong>{stats.streak}</strong><span>Current streak</span></div>
-      {name==='Samarth'&&<div><span className="focus-emoji" role="img" aria-label={focusedDays.mode==='unfocused'?'siren':'focused'}>{focusedDays.icon}</span><strong>{focusedDays.count}</strong><span>Focused days</span></div>}
+      {name==='Samarth'&&<div><span className="focus-emoji" role="img" aria-label={focusedDays.mode==='unfocused'?'siren':'focused'}>{focusedDays.icon}</span><strong>{focusedDays.count}</strong><span>{focusedDays.mode==='unfocused'?'Unfocused days':'Focused days'}</span></div>}
     </div>
   </section>;
 }
