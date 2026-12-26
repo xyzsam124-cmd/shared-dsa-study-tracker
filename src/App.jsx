@@ -1247,7 +1247,7 @@ export default function App() {
 
   return <main className="page">
     <header className="topbar">
-      <div className="brand"><div className="brand-mark"><Activity/></div><div><div className="eyebrow">SAMARTH × ANKITA</div><h1>DSA Study Tracker</h1></div></div>
+      <div className="brand"><div className="brand-mark"><Activity/></div><div><div className="eyebrow">SAMARTH × ANKITA</div><h1>DSA & Personal Tracker</h1></div></div>
       <div className="topbar-actions"><button className="wallpaper-toggle" onClick={toggleWallpaper} title="Switch wallpaper" aria-label="Switch wallpaper"><ImageIcon size={14}/><span>{wallpaper === 'chicago' ? 'Chicago' : 'New York City'}</span></button><button className="lock-btn" onClick={lockDashboard}><LockKeyhole size={14}/> Lock</button></div>
     </header>
 
