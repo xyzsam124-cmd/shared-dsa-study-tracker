@@ -1454,7 +1454,7 @@ export default function App() {
 
     <div className="chat-section-wrap">
       <section className="section-head chat-heading">
-        <div><div className="eyebrow">YOUR CONVERSATION</div><h3><MessageCircle size={19}/> Direct messages</h3><p>Open a conversation or exchange code snippets.</p></div>
+        <div><div className="eyebrow">YOUR CONVERSATION</div><h3><MessageCircle size={19}/> Direct messages</h3><p>Open a conversation, exchange code snippets, or share PDFs.</p></div>
       </section>
       <button type="button" className="chat-contact" onClick={openChat} aria-expanded={chatOpen}>
         <span className={`chat-contact-avatar ${otherPerson==='Ankita'?'ankita':'samarth'}`}>{otherPerson[0]}</span>
