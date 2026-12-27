@@ -1096,7 +1096,7 @@ export default function App() {
     if (error) setPracticeError('Solved-question tracking is not set up yet. Run the Practice Arena SQL setup in Supabase.');
     else { setPracticeSolved(data || []); setPracticeError(''); }
   }
-  const isPracticeSolved = (number,profile) => practiceSolved.some(item=>item.problem_number===number && item.person===profile);
+  const isPracticeSolved = (number,profile) => practiceSolved.some(item=>String(item.problem_number)===String(number) && item.person===profile);
   const practiceSamarthCount = practiceSolved.filter(item=>item.person==='Samarth').length;
   const practiceAnkitaCount = practiceSolved.filter(item=>item.person==='Ankita').length;
   async function togglePracticeSolved(problem) {
