@@ -7,7 +7,7 @@ import {
   Activity, CalendarDays, Clock3, Dumbbell, Flame, Pencil, Plus, Trash2,
   BookOpen, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RefreshCw, AlertTriangle,
   Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole,
-  MessageCircle, Send, Code2, Copy, Paperclip, FileText
+  MessageCircle, Send, Code2, Copy, Image as ImageIcon, Paperclip, FileText
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
