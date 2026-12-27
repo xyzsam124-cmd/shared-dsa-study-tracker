@@ -929,3 +929,15 @@ body.wallpaper-crossfading::after{opacity:1}
 .stat-grid .workout-pb{font-size:8px;font-weight:600;color:#87909b;white-space:nowrap}
 .study-day-tile.has-workout{border-color:rgba(111,145,112,.5)}
 .study-day-tile .workout-calendar-marker{display:block;color:#67866b;font-size:9px;font-weight:700;white-space:nowrap}
+
+
+/* PDF attachments in direct messages */
+.chat-attach-btn{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.chat-attach-btn input{display:none}
+.chat-selected-file{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 9px;border:1px solid rgba(35,45,58,.16);border-radius:8px;background:rgba(255,255,255,.55);font-size:11px;color:#354252}
+.chat-selected-file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.chat-file-link{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border:1px solid rgba(35,45,58,.16);border-radius:10px;background:rgba(255,255,255,.58);color:#26313e;text-decoration:none;max-width:100%}
+.chat-file-link>span{display:grid;gap:3px;min-width:0;flex:1}
+.chat-file-link strong{font-size:12px;overflow-wrap:anywhere}
+.chat-file-link small{font-size:10px;color:#647184}
+.chat-file-link:hover{background:rgba(255,255,255,.82);border-color:rgba(107,144,113,.45)}

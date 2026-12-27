@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import chicagoWallpaper from './ny wallpaper.jpg';
 import nightCityWallpaper from './triston-dunn-rfj_wOYQkus-unsplash.jpg';
 import { createClient } from '@supabase/supabase-js';
@@ -7,7 +7,7 @@ import {
   Activity, CalendarDays, Clock3, Dumbbell, Flame, Pencil, Plus, Trash2,
   BookOpen, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, RefreshCw, AlertTriangle,
   Check, X, Users, NotebookPen, KeyRound, Eye, EyeOff, ArrowUpRight, LockKeyhole,
-  MessageCircle, Send, Code2, Copy, Image as ImageIcon
+  MessageCircle, Send, Code2, Copy, Paperclip, FileText
 } from 'lucide-react';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -1035,6 +1035,8 @@ export default function App() {
   const [saving,setSaving] = useState(false);
   const [messages,setMessages] = useState([]);
   const [messageDraft,setMessageDraft] = useState('');
+  const [attachmentFile,setAttachmentFile] = useState(null);
+  const attachmentInputRef = useRef(null);
   const [codeMode,setCodeMode] = useState(false);
   const [codeLanguage,setCodeLanguage] = useState('Python');
   const [chatLoading,setChatLoading] = useState(false);
@@ -1119,22 +1121,70 @@ export default function App() {
     else { setMessages(data || []); setChatError(''); }
     setChatLoading(false);
   }
+  function selectChatPdf(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.pdf') || (file.type && file.type !== 'application/pdf')) {
+      setChatError('Please choose a PDF file.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setChatError('PDFs must be 10 MB or smaller.');
+      e.target.value = '';
+      return;
+    }
+    setAttachmentFile(file);
+    setChatError('');
+  }
   async function sendMessage(e) {
     e.preventDefault();
     const body = messageDraft.trim();
-    if (!supabase || !body || chatSending) return;
+    const fileToSend = attachmentFile;
+    if (!supabase || (!body && !fileToSend) || chatSending) return;
     setChatSending(true);
     setChatError('');
-    const {error} = await supabase.from('dsa_messages').insert({
-      sender: loginPerson,
-      recipient: otherPerson,
-      body,
-      message_type: codeMode ? 'code' : 'text',
-      code_language: codeMode ? codeLanguage : null
-    });
-    if (error) setChatError('Message could not be sent. Make sure the messaging SQL setup has been run.');
-    else { setMessageDraft(''); await loadMessages(); }
-    setChatSending(false);
+    try {
+      let attachment = {};
+      if (fileToSend) {
+        const safeName = fileToSend.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = `${loginPerson.toLowerCase()}/${Date.now()}-${safeName}`;
+        const {error:uploadError} = await supabase.storage.from('dsa-chat-pdfs').upload(filePath, fileToSend, {
+          contentType: 'application/pdf',
+          upsert: false
+        });
+        if (uploadError) {
+          setChatError('PDF upload failed. Run chat-pdf-setup.sql in the Supabase SQL Editor and try again.');
+          return;
+        }
+        const {data:publicFile} = supabase.storage.from('dsa-chat-pdfs').getPublicUrl(filePath);
+        attachment = {
+          attachment_name: fileToSend.name,
+          attachment_url: publicFile.publicUrl,
+          attachment_size: fileToSend.size
+        };
+      }
+      const {error} = await supabase.from('dsa_messages').insert({
+        sender: loginPerson,
+        recipient: otherPerson,
+        body: body || `Shared a PDF: ${fileToSend.name}`,
+        message_type: fileToSend ? 'file' : (codeMode ? 'code' : 'text'),
+        code_language: !fileToSend && codeMode ? codeLanguage : null,
+        ...attachment
+      });
+      if (error) {
+        setChatError('Message could not be sent. Run chat-pdf-setup.sql in the Supabase SQL Editor.');
+        return;
+      }
+      setMessageDraft('');
+      setAttachmentFile(null);
+      if (attachmentInputRef.current) attachmentInputRef.current.value = '';
+      await loadMessages();
+    } catch {
+      setChatError('Something went wrong while sending. Please try again.');
+    } finally {
+      setChatSending(false);
+    }
   }
   useEffect(()=>{ if (unlocked) loadMessages(); },[unlocked,loginPerson]);
   useEffect(()=>{ setLastReadAt(localStorage.getItem(`dsa_chat_last_read_${loginPerson}`) || ''); setChatOpen(false); },[loginPerson]);
@@ -1422,7 +1472,14 @@ export default function App() {
               {message.message_type==='code' ? <div className="code-message">
                 <div className="code-message-head"><span><Code2 size={14}/> {message.code_language || 'Code'}</span><button type="button" className="icon-btn" title="Copy code" onClick={()=>navigator.clipboard?.writeText(message.body)}><Copy size={14}/></button></div>
                 <pre><code>{message.body}</code></pre>
-              </div> : <p className="chat-message-body">{message.body}</p>}
+              </div> : message.message_type==='file' ? <>
+                {message.body && <p className="chat-message-body">{message.body}</p>}
+                <a className="chat-file-link" href={message.attachment_url} target="_blank" rel="noreferrer">
+                  <FileText size={20}/>
+                  <span><strong>{message.attachment_name || 'PDF attachment'}</strong><small>{message.attachment_size ? `${(message.attachment_size / 1024 / 1024).toFixed(2)} MB · PDF` : 'PDF document'}</small></span>
+                  <ArrowUpRight size={15}/>
+                </a>
+              </> : <p className="chat-message-body">{message.body}</p>}
             </article>)
           }
         </div>
@@ -1435,9 +1492,17 @@ export default function App() {
                 <option>Python</option><option>C++</option><option>Java</option><option>JavaScript</option><option>C</option><option>SQL</option><option>Other</option>
               </select>
             </label>}
+            <label className="ghost-btn chat-attach-btn">
+              <Paperclip size={15}/> Attach PDF
+              <input ref={attachmentInputRef} type="file" accept="application/pdf,.pdf" onChange={selectChatPdf} disabled={chatSending}/>
+            </label>
+            {attachmentFile && <div className="chat-selected-file">
+              <FileText size={15}/><span>{attachmentFile.name}</span>
+              <button type="button" className="icon-btn" title="Remove PDF" onClick={()=>{setAttachmentFile(null);if(attachmentInputRef.current)attachmentInputRef.current.value='';}}><X size={13}/></button>
+            </div>}
           </div>
-          <textarea className={codeMode?'chat-input code-input':'chat-input'} rows={codeMode?9:3} value={messageDraft} onChange={e=>setMessageDraft(e.target.value)} placeholder={codeMode?'Write or paste your code here…':'Write a message…'} />
-          <div className="chat-send-row"><span>{codeMode?'Code is sent as text; no execution takes place.':'Messages are shared with '+otherPerson+'.'}</span><button className="primary-btn" type="submit" disabled={!messageDraft.trim()||chatSending}><Send size={15}/>{chatSending?'Sending…':'Send'}</button></div>
+          <textarea className={codeMode?'chat-input code-input':'chat-input'} rows={codeMode?9:3} value={messageDraft} onChange={e=>setMessageDraft(e.target.value)} placeholder={codeMode?'Write or paste your code here…':'Write a message or add a PDF…'} />
+          <div className="chat-send-row"><span>{attachmentFile?'PDF attached · Maximum 10 MB.':'Messages are shared with '+otherPerson+'. PDFs are shared as links.'}</span><button className="primary-btn" type="submit" disabled={(!messageDraft.trim()&&!attachmentFile)||chatSending}><Send size={15}/>{chatSending?'Sending…':'Send'}</button></div>
         </form>
       </section>}
     </div>
