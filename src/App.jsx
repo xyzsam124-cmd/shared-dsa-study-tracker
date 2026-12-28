@@ -952,7 +952,7 @@ function LoginScreen({ onUnlock }) {
   </main>;
 }
 
-const LOVE_STICKER_EXPIRES_AT = 1798484236000; // 2026-12-29 00:27:16 IST
+const LOVE_STICKER_EXPIRES_AT = 1798484392000; // 2026-12-29 00:27:16 IST
 
 function LoveSticker() {
   const [now,setNow] = useState(()=>Date.now());
