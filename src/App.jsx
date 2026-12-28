@@ -927,7 +927,7 @@ function LoginScreen({ onUnlock }) {
     setError('');
     onUnlock(profile);
   }
-  return <main className="login-screen">
+  return <main className="login-screen">\n    <LoveSticker/>
     <header className="login-topbar"><div className="login-brand-mark"><Activity size={20}/></div><span>DSA STUDY TRACKER</span></header>
     <section className="login-card">
       <div className="login-profile">
@@ -950,6 +950,27 @@ function LoginScreen({ onUnlock }) {
       <div className="login-footnote">Shared workspace · Frontend passphrase lock</div>
     </section>
   </main>;
+}
+
+const LOVE_STICKER_EXPIRES_AT = 1798484236000; // 2026-12-29 00:27:16 IST
+
+function LoveSticker() {
+  const [now,setNow] = useState(()=>Date.now());
+  useEffect(()=>{
+    const timer=window.setInterval(()=>setNow(Date.now()),1000);
+    return ()=>window.clearInterval(timer);
+  },[]);
+  if (now >= LOVE_STICKER_EXPIRES_AT) return null;
+  return <div role="status" aria-label="I love you" style={{
+    position:'fixed',top:'18px',left:'50%',transform:'translateX(-50%)',zIndex:9999,
+    pointerEvents:'none',padding:'15px 28px',borderRadius:'22px',
+    border:'1px solid rgba(255,255,255,.42)',
+    background:'linear-gradient(135deg,rgba(255,105,145,.96),rgba(205,45,100,.96))',
+    boxShadow:'0 12px 42px rgba(160,25,75,.38),inset 0 1px 0 rgba(255,255,255,.35)',
+    color:'#fff',fontFamily:'Manrope, sans-serif',fontSize:'clamp(20px,4vw,30px)',
+    fontWeight:900,letterSpacing:'1.5px',textAlign:'center',whiteSpace:'nowrap',
+    textShadow:'0 2px 8px rgba(80,0,30,.3)'
+  }}>❤️ I LOVE YOU ❤️</div>;
 }
 
 export default function App() {
@@ -1289,7 +1310,7 @@ export default function App() {
 
   if (!unlocked) return <LoginScreen onUnlock={unlockDashboard}/>;
 
-  if (!supabase) return <main className="page"><div className="setup-card">
+  if (!supabase) return <main className="page">\n    <LoveSticker/><div className="setup-card">
     <div className="brand-mark"><Activity/></div><h1>Connect your Supabase project</h1>
     <p className="muted">The app is ready. Add your Supabase Project URL and publishable/anon key as environment variables to connect the shared database.</p>
     <ol><li>Copy <code>.env.example</code> to <code>.env</code>.</li><li>Fill in <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code>.</li><li>Restart the dev server, or add the same variables in Vercel before deploying.</li></ol>
